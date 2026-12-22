@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F0D0B">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="googlebot" content="noindex, nofollow">
+  <meta name="description" content="Demonstração estática da comanda digital do Black Dog English Pub — pagamentos simulados.">
+  <title>Demonstração — Comanda Digital · Black Dog English Pub</title>
+  <link rel="icon" type="image/png" href="https://blackdogpub.com.br/assets/logo-black-dog-cream.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="dog-mark" viewBox="0 0 713 350">
+        <image href="https://blackdogpub.com.br/assets/logo-black-dog-cream.png" width="713" height="743"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Demonstração da comanda digital do Black Dog English Pub">
+      <img src="https://blackdogpub.com.br/assets/logo-black-dog-cream.png" alt="" width="40" height="42">
+      <span class="brand-text">
+        <strong>Black Dog English Pub</strong>
+        <small>Comanda digital · demonstração</small>
+      </span>
+    </a>
+    <div class="demo-seal" role="status">Demonstração — pagamentos simulados</div>
+    <span class="top-note">Sem backend · dados só neste navegador</span>
+  </header>
+
+  <main class="app">
+    <!-- ===================== ESQUERDA · iPHONE ===================== -->
+    <section class="phone-stage" aria-label="Maquete ilustrativa de iPhone com a comanda na Apple Wallet">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-bg" aria-hidden="true"></div>
+          <div class="phone-status">
+            <span id="phoneClock">18:42</span>
+            <span class="phone-island" aria-hidden="true"></span>
+            <span class="phone-signal" aria-hidden="true">5G&nbsp; ▮▮▮</span>
+          </div>
+          <div class="wallet-head">
+            <span>Carteira</span>
+            <span class="wallet-dots" aria-hidden="true">•••</span>
+          </div>
+          <div id="phoneContent" class="phone-content"></div>
+          <div class="phone-actions">
+            <button type="button" id="btnCriarComanda" class="phone-btn phone-btn-primary">Criar comanda</button>
+            <button type="button" id="btnVerComprovante" class="phone-btn">Ver comprovante</button>
+          </div>
+        </div>
+      </div>
+      <p class="phone-note">Maquete ilustrativa · Apple Wallet storeCard · nenhum dado sai deste navegador</p>
+    </section>
+
+    <!-- ===================== DIREITA · GARÇOM ===================== -->
+    <section class="garcom" aria-label="Controle do garçom">
+      <div class="garcom-head">
+        <div class="garcom-title">
+          <p class="eyebrow">Controle do garçom</p>
+          <h1>Comanda ao vivo</h1>
+        </div>
+        <div class="garcom-acoes">
+          <button type="button" id="btnFechamento" class="btn btn-ghost">Fechamento do dia</button>
+          <button type="button" id="btnReiniciar" class="btn btn-ghost">Reiniciar demonstração</button>
+        </div>
+      </div>
+
+      <div class="garcom-grid">
+        <!-- Comanda ativa -->
+        <section class="panel comanda-panel" aria-labelledby="tituloComanda">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Comanda</p>
+              <h2 id="tituloComanda"><span id="comandaNumero">Nº 042</span></h2>
+            </div>
+            <span id="comandaStatus" class="badge badge-aberta">EM ABERTO</span>
+          </div>
+          <p class="comanda-cliente"><span id="comandaCliente">Visitante</span> <span class="dot">·</span> <span id="comandaData">22/12/2026</span></p>
+
+          <div class="itens-wrap">
+            <div class="list-label"><span>Itens lançados</span><span id="itensContagem">0 itens</span></div>
+            <div id="listaItensComanda" class="lista-itens" aria-live="polite"></div>
+          </div>
+
+          <div class="total-row">
+            <span>Total da comanda</span>
+            <strong id="comandaTotal">R$ 0,00</strong>
+          </div>
+
+          <div id="pagamentoBox" class="pagamento-box">
+            <div class="pagamento-head">
+              <span class="eyebrow">Pagar no totem (simulado)</span>
+              <span class="mini-sim">Sem cobrança real</span>
+            </div>
+            <div class="pagamento-acoes">
+              <button type="button" id="btnPagarPix" class="btn btn-primary">Pix (simulado)</button>
+              <button type="button" id="btnPagarCartao" class="btn btn-ghost">Cartão (simulado)</button>
+            </div>
+            <p id="pagamentoAviso" class="hint">Pagamento simulado. Nenhum valor real será cobrado.</p>
+          </div>
+        </section>
+
+        <!-- Cardápio -->
+        <section class="panel menu-panel" aria-labelledby="tituloCardapio">
+          <div class="panel-head panel-head-menu">
+            <div>
+              <p class="eyebrow">Cardápio real · Black Dog</p>
+              <h2 id="tituloCardapio">Escolha os itens</h2>
+            </div>
+            <span id="menuResumo" class="menu-resumo" aria-live="polite">Carregando cardápio…</span>
+          </div>
+          <div class="menu-filtros">
+            <label class="sr-only" for="filtroCategoria">Filtrar por categoria</label>
+            <select id="filtroCategoria" aria-label="Filtrar por categoria"></select>
+            <label class="sr-only" for="buscaMenu">Buscar item no cardápio</label>
+            <input id="buscaMenu" type="search" placeholder="Buscar por nome, categoria ou descrição…" autocomplete="off">
+          </div>
+          <div id="listaCardapio" class="lista-cardapio" aria-live="polite"></div>
+          <p class="menu-legenda">Preços em reais, iguais aos do cardápio oficial. Itens sem preço ficam desabilitados.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== TEMPLATES ===================== -->
+  <template id="tplCard">
+    <article class="pass-apple" aria-label="Maquete ilustrativa de passe Apple Wallet storeCard">
+      <div class="pa-top">
+        <div class="pa-brand">
+          <span class="logo-crop" aria-hidden="true"><svg viewBox="0 0 713 350"><use href="#dog-mark"/></svg></span>
+          <span class="pa-brand-name">Black Dog</span>
+        </div>
+        <div class="pa-header-field">
+          <span class="pa-label">COMANDA</span>
+          <span class="pa-header-value" data-campo="numero">042</span>
+        </div>
+      </div>
+      <div class="pa-strip">
+        <img src="https://blackdogpub.com.br/assets/torneiras-detalhe.jpg" alt="" width="2048" height="1072">
+        <div class="pa-strip-shade" aria-hidden="true"></div>
+        <div class="pa-primary">
+          <span class="pa-label">CONSUMO DE HOJE</span>
+          <span class="pa-primary-value" data-campo="total">R$ 87,00</span>
+        </div>
+      </div>
+      <div class="pa-bottom">
+        <div class="pa-fields">
+          <div><span class="pa-label">CLIENTE:</span><span class="pa-value" data-campo="cliente">Visitante</span></div>
+          <div><span class="pa-label">DATA:</span><span class="pa-value">22/12</span></div>
+          <div class="pa-field-wide">
+            <span class="pa-label">STATUS:</span>
+            <span class="pa-value pa-status" data-campo="status">
+              <svg class="pa-check" viewBox="0 0 20 20" aria-hidden="true" hidden><circle cx="10" cy="10" r="9" fill="#D8A960"/><path d="M6 10.4l2.6 2.6L14.2 7.3" fill="none" stroke="#0F0D0B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-campo="statusTexto">EM ABERTO</span>
+            </span>
+          </div>
+        </div>
+        <div class="pa-qr">
+          <div class="qr-box"><canvas data-campo="qr" width="232" height="232" aria-label="QR ilustrativo da comanda"></canvas></div>
+          <span class="pa-qr-code" data-campo="codigo">BD-042</span>
+        </div>
+      </div>
+      <div class="pa-itens-wrap">
+        <span class="pa-label">ITENS</span>
+        <ul class="pa-itens" data-campo="itens"></ul>
+      </div>
+    </article>
+  </template>
+
+  <template id="tplRecibo">
+    <section class="receipt" aria-label="Comprovante de pagamento simulado">
+      <div class="receipt-top">
+        <span class="receipt-kicker">Black Dog English Pub · Comprovante</span>
+        <h2 class="receipt-stamp">PAGO</h2>
+        <p class="receipt-sub">Pagamento simulado confirmado</p>
+      </div>
+      <div class="live-clock-card">
+        <span class="live-label"><span class="live-dot" aria-hidden="true"></span>Relógio ao vivo</span>
+        <strong class="live-clock" data-campo="relogio" aria-live="off">--:--:--</strong>
+        <p class="live-note">O relógio precisa estar em movimento. Print ou foto não valem como comprovante.</p>
+      </div>
+      <dl class="receipt-grid">
+        <div class="largo"><dt>Data do dia</dt><dd data-campo="data">terça-feira, 22 de dezembro de 2026</dd></div>
+        <div><dt>Comanda</dt><dd data-campo="numeroRecibo">Nº 042</dd></div>
+        <div><dt>Total</dt><dd data-campo="totalRecibo">R$ 87,00</dd></div>
+        <div class="largo"><dt>Código de verificação</dt><dd class="mono" data-campo="verificacao">BDV-XXXXXX</dd></div>
+        <div><dt>Forma</dt><dd data-campo="forma">Pix (simulado)</dd></div>
+        <div><dt>Pago em</dt><dd data-campo="horaPagamento">--:--</dd></div>
+      </dl>
+      <p class="receipt-note">Pagamento apenas simulado. Confira o código e o relógio com o atendente na saída.</p>
+      <button type="button" class="btn btn-primary btn-block receipt-voltar" data-campo="voltar">Voltar à comanda</button>
+    </section>
+  </template>
+
+  <!-- ===================== MODAL · CANCELAR ITEM ===================== -->
+  <dialog id="modalCancelar" class="modal" aria-labelledby="tituloCancelar">
+    <div class="modal-inner modal-inner-small">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Cancelar item</p>
+          <h2 id="tituloCancelar">Registrar motivo</h2>
+        </div>
+        <button type="button" id="btnFecharCancelar" class="btn btn-ghost btn-small">Fechar</button>
+      </div>
+      <p class="modal-text">Item: <strong id="cancelarItemNome">—</strong></p>
+      <p class="hint">O item não será apagado: fica no histórico marcado como cancelado e sai do total. O preço lançado é preservado.</p>
+      <form id="formCancelar" class="form" novalidate>
+        <div class="field">
+          <label for="motivoCancelamento">Motivo do cancelamento (obrigatório)</label>
+          <textarea id="motivoCancelamento" rows="3" maxlength="300" placeholder="Ex.: lançado errado, cliente desistiu, item acabou…" required></textarea>
+        </div>
+        <p id="erroCancelamento" class="msg msg-erro" role="alert" hidden></p>
+        <div class="modal-acoes">
+          <button type="button" id="btnVoltarCancelar" class="btn btn-ghost">Voltar</button>
+          <button type="submit" id="btnConfirmarCancelar" class="btn btn-perigo">Confirmar cancelamento</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ===================== MODAL · FECHAMENTO ===================== -->
+  <dialog id="modalFechamento" class="modal" aria-labelledby="tituloFechamento">
+    <div class="modal-inner modal-inner-wide">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Caixa simulado</p>
+          <h2 id="tituloFechamento">Fechamento do dia</h2>
+          <p class="hint">22/12/2026 · dia do pub: 18h às 6h (corte às 06:00) · nenhum valor real processado</p>
+        </div>
+        <button type="button" id="btnFecharFechamento" class="btn btn-ghost btn-small">Fechar</button>
+      </div>
+      <div id="fechamentoConteudo" class="fechamento-conteudo"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,577 @@
+{
+  "versao": 1,
+  "fonte": "https://blackdogpub.com.br/cardapio/",
+  "consultado_em": "2026-12-22",
+  "moeda": "BRL",
+  "precos_em_centavos": true,
+  "categorias": [
+    {
+      "id": "sanduiches",
+      "nome": "Sanduíches",
+      "itens": [
+        {
+          "id": "bd-pulled-pork",
+          "nome": "BD Pulled Pork",
+          "preco_centavos": 3600,
+          "ativo": true,
+          "descricao": "Pão francês, porco defumado desfiado (barbudos defumados), salada de maionese de repolho e picles de cebola roxa. Acompanha fritas.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "bd-burguer",
+          "nome": "BD Burguer",
+          "preco_centavos": 4100,
+          "ativo": true,
+          "descricao": "Pão brioche, blend de carne bovina, bacon, queijo prato, cebola caramelizada, salada crua opcional. Acompanha fritas.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "bd-frango",
+          "nome": "BD Frango",
+          "preco_centavos": 3400,
+          "ativo": true,
+          "descricao": "Pão brioche, blend de frango com bacon, salada crua, molho gorgonzola. Acompanha fritas.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "sanduiche-de-carne-assada",
+          "nome": "Sanduíche de Carne Assada",
+          "preco_centavos": 4300,
+          "ativo": true,
+          "descricao": "Pão de forma de fermentação natural (Padaria Carneiro), carne assada de panela marinada na cerveja e queijo mussarela. Acompanha fritas.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "mmqm",
+          "nome": "MMQM",
+          "preco_centavos": 2900,
+          "ativo": true,
+          "subtitulo": "Melhor Misto Quente do Mundo",
+          "descricao": "Pão de forma de fermentação natural, queijo minas padrão, tender ou lombo suíno, molho de mostarda. Acompanha fritas.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "choripan",
+          "nome": "Choripan",
+          "preco_centavos": 2900,
+          "ativo": true,
+          "descricao": "Pão francês, linguiça toscana, molho chimichurri. Acompanha fritas.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "petiscos",
+      "nome": "Petiscos",
+      "itens": [
+        {
+          "id": "linguica-artesanal-com-fritas",
+          "nome": "Linguiça Artesanal com Fritas",
+          "preco_centavos": 3900,
+          "ativo": true,
+          "descricao": "Linguiça artesanal com opcional de vir com molho picante e queijo gratinado. Acompanha fritas.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "buffalo-chicken",
+          "nome": "Buffalo Chicken",
+          "preco_centavos": 2600,
+          "ativo": true,
+          "descricao": "Filé de frango cortado em tiras e frito, coberto com molho vermelho picante.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "carne-de-sol-com-fritas",
+          "nome": "Carne de Sol com Fritas",
+          "preco_centavos": 3800,
+          "ativo": true,
+          "descricao": "Carne de sol bovina acebolada, acompanha batata frita.",
+          "tags": [
+            "lactose"
+          ]
+        },
+        {
+          "id": "chilli",
+          "nome": "Chilli",
+          "preco_centavos": 3500,
+          "ativo": true,
+          "descricao": "Uma camada de batata canoa cozida e frita, uma camada de chilli (feijão cavalo com picadinho e molho picante) e uma camada de queijo mussarela gratinado com maçarico.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "croquete-de-cupim",
+          "nome": "Croquete de Cupim",
+          "preco_centavos": 3400,
+          "ativo": true,
+          "descricao": "Cupim defumado e desfiado com farinha de trigo, empanado na farinha panko e frito. Contém 5 unidades.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "crocante-de-tapioca",
+          "nome": "Crocante de Tapioca",
+          "preco_centavos": 3900,
+          "ativo": true,
+          "descricao": "Porção de tapioca com queijo fritos, recheados de carne assada desfiada. Contém 3 unidades.",
+          "tags": [
+            "lactose"
+          ]
+        },
+        {
+          "id": "dadinho-de-tapioca",
+          "nome": "Dadinho de Tapioca",
+          "preco_centavos": 2900,
+          "ativo": true,
+          "descricao": "Quadradinhos de tapioca com queijo fritos. Contém 8 unidades.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "feijao-amigo",
+          "nome": "Feijão Amigo",
+          "preco_centavos": 1200,
+          "ativo": true,
+          "descricao": "Caldo de feijão da casa com farofa de bacon e cebolinha. Acompanha massa crocante.",
+          "tags": [
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "filezinho-da-casa",
+          "nome": "Filezinho da Casa",
+          "preco_centavos": 4500,
+          "ativo": true,
+          "descricao": "Filé em tiras acebolado com batata frita.",
+          "tags": [
+            "lactose"
+          ]
+        },
+        {
+          "id": "pastel-de-carne",
+          "nome": "Pastel de Carne",
+          "preco_centavos": 3100,
+          "ativo": true,
+          "descricao": "Pastel com recheio de carne assada de panela marinada na cerveja. Contém 5 unidades.",
+          "tags": [
+            "gluten"
+          ]
+        },
+        {
+          "id": "pastel-pulled-pork",
+          "nome": "Pastel Pulled Pork",
+          "preco_centavos": 3400,
+          "ativo": true,
+          "descricao": "Pastel com recheio de porco desfiado defumado. Contém 5 unidades.",
+          "tags": [
+            "gluten"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vegetarianos",
+      "nome": "Para Vegetarianos",
+      "itens": [
+        {
+          "id": "mqqm",
+          "nome": "MQQM",
+          "preco_centavos": 2900,
+          "ativo": true,
+          "subtitulo": "Melhor Queijo Quente do Mundo",
+          "descricao": "Pão de forma de fermentação natural, queijo minas padrão, molho de mostarda. Acompanha fritas.",
+          "tags": [
+            "veg"
+          ]
+        },
+        {
+          "id": "sanduiche-de-shimeji",
+          "nome": "Sanduíche de Shimeji",
+          "preco_centavos": 3600,
+          "ativo": true,
+          "descricao": "Pão francês, shimeji frito na manteiga, salada de maionese de repolho. Acompanha fritas.",
+          "tags": [
+            "veg",
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "fritas",
+          "nome": "Fritas",
+          "preco_centavos": 2200,
+          "ativo": true,
+          "descricao": "Batata em tiras em mix de temperos secos, porção 300g.",
+          "tags": [
+            "veg"
+          ]
+        },
+        {
+          "id": "batata-rustica",
+          "nome": "Batata Rústica",
+          "preco_centavos": 2400,
+          "ativo": true,
+          "descricao": "Batata canoa cozida e depois frita, temperada com rub da casa e acompanha maionese da casa.",
+          "tags": [
+            "veg"
+          ]
+        },
+        {
+          "id": "bolinho-de-macaxeira",
+          "nome": "Bolinho de Macaxeira",
+          "preco_centavos": 2700,
+          "ativo": true,
+          "descricao": "Massa de macaxeira frita com recheio de queijo com jambu. Contém 5 unidades.",
+          "tags": [
+            "veg",
+            "lactose",
+            "gluten"
+          ]
+        },
+        {
+          "id": "pastel-marguerita",
+          "nome": "Pastel Marguerita",
+          "preco_centavos": 2900,
+          "ativo": true,
+          "descricao": "Pastel recheado com queijo mussarela, tomate e manjericão. Contém 5 unidades.",
+          "tags": [
+            "veg",
+            "lactose",
+            "gluten"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "nome": "Drinks",
+      "itens": [
+        {
+          "id": "daiquiri",
+          "nome": "Daiquiri",
+          "preco_centavos": 2200,
+          "ativo": true,
+          "descricao": "Sumo de limão, xarope de açúcar, rum, raspas de limão."
+        },
+        {
+          "id": "cuba-libre",
+          "nome": "Cuba Libre",
+          "preco_centavos": 2200,
+          "ativo": true,
+          "descricao": "Limão, coca-cola, rum."
+        },
+        {
+          "id": "mojito",
+          "nome": "Mojito",
+          "preco_centavos": 2600,
+          "ativo": true,
+          "descricao": "Limão, rum, hortelã, água com gás, xarope de açúcar."
+        },
+        {
+          "id": "caipirinha",
+          "nome": "Caipirinha",
+          "preco_centavos": 2200,
+          "ativo": true,
+          "descricao": "Limão, cachaça, xarope de açúcar."
+        },
+        {
+          "id": "caipiroska-nacional",
+          "nome": "Caipiroska Nacional",
+          "preco_centavos": 2300,
+          "ativo": true,
+          "descricao": "Limão, vodka nacional, xarope de açúcar."
+        },
+        {
+          "id": "caipiroska-importada",
+          "nome": "Caipiroska Importada",
+          "preco_centavos": 2800,
+          "ativo": true,
+          "descricao": "Limão, vodka importada, xarope de açúcar."
+        },
+        {
+          "id": "tropical-gin",
+          "nome": "Tropical Gin",
+          "preco_centavos": 3100,
+          "ativo": true,
+          "descricao": "Gin nacional, Red Bull Tropical, laranja."
+        },
+        {
+          "id": "tropical-gin-tanqueray",
+          "nome": "Tropical Gin Tanqueray",
+          "preco_centavos": 3700,
+          "ativo": true,
+          "descricao": "Gin Tanqueray, Red Bull Tropical, laranja."
+        },
+        {
+          "id": "aperol-spritz",
+          "nome": "Aperol Spritz",
+          "preco_centavos": 3100,
+          "ativo": true,
+          "descricao": "Espumante, aperol, água com gás, rodela de laranja."
+        },
+        {
+          "id": "negroni",
+          "nome": "Negroni",
+          "preco_centavos": 3500,
+          "ativo": true,
+          "descricao": "Gin, campari, vermute, casca de laranja."
+        },
+        {
+          "id": "rabo-de-galo",
+          "nome": "Rabo de Galo",
+          "preco_centavos": 3500,
+          "ativo": true,
+          "descricao": "Cachaça, campari, cynar, vermute, rodela de limão."
+        },
+        {
+          "id": "campari-tonic",
+          "nome": "Campari Tonic",
+          "preco_centavos": 2800,
+          "ativo": true,
+          "descricao": "Campari, água tônica, rodela de limão tahiti."
+        },
+        {
+          "id": "escolhido",
+          "nome": "Escolhido",
+          "preco_centavos": 2900,
+          "ativo": true,
+          "descricao": "Limão, xarope de gengibre, hortelã, Red Bull Melancia, vodka nacional, rodela de limão, sumo de limão."
+        },
+        {
+          "id": "jambu-citrus",
+          "nome": "Jambu Citrus",
+          "preco_centavos": 2700,
+          "ativo": true,
+          "descricao": "Licor de jambu, guaraná zero, chá matte, sumo de limão siciliano, meia rodela de limão, casca para aromatizar."
+        },
+        {
+          "id": "expresso-martini",
+          "nome": "Expresso Martini",
+          "preco_centavos": 3100,
+          "ativo": true,
+          "descricao": "Café expresso, xarope simples, vodka nacional, pó de café."
+        },
+        {
+          "id": "gin-tonica",
+          "nome": "Gin Tônica",
+          "preco_centavos": 2800,
+          "ativo": true,
+          "descricao": "Água tônica, gin nacional, especiarias, limão siciliano."
+        },
+        {
+          "id": "gin-tonica-tanqueray",
+          "nome": "Gin Tônica Tanqueray",
+          "preco_centavos": 3100,
+          "ativo": true,
+          "descricao": "Água tônica, gin Tanqueray, especiarias, limão siciliano."
+        },
+        {
+          "id": "morden-gin",
+          "nome": "Morden Gin",
+          "preco_centavos": null,
+          "ativo": true,
+          "descricao": "Gin Morden, água tônica, limão siciliano."
+        }
+      ]
+    },
+    {
+      "id": "soft",
+      "nome": "Soft Drinks",
+      "itens": [
+        {
+          "id": "agua",
+          "nome": "Água",
+          "preco_centavos": 500,
+          "ativo": true
+        },
+        {
+          "id": "agua-com-gas",
+          "nome": "Água com gás",
+          "preco_centavos": 600,
+          "ativo": true
+        },
+        {
+          "id": "refrigerante-em-lata",
+          "nome": "Refrigerante em lata",
+          "preco_centavos": 700,
+          "ativo": true
+        },
+        {
+          "id": "red-bull",
+          "nome": "Red Bull",
+          "preco_centavos": 1600,
+          "ativo": true
+        },
+        {
+          "id": "red-bull-tropical",
+          "nome": "Red Bull Tropical",
+          "preco_centavos": 1700,
+          "ativo": true
+        },
+        {
+          "id": "red-bull-zero-acucar",
+          "nome": "Red Bull Zero Açúcar",
+          "preco_centavos": 1700,
+          "ativo": true
+        },
+        {
+          "id": "schweppes-citrus",
+          "nome": "Schweppes Citrus",
+          "preco_centavos": 800,
+          "ativo": true
+        },
+        {
+          "id": "suco-amazonique",
+          "nome": "Suco Amazonique",
+          "preco_centavos": 1000,
+          "ativo": true
+        }
+      ]
+    },
+    {
+      "id": "doses",
+      "nome": "Doses",
+      "itens": [
+        {
+          "id": "cachaca-de-banana",
+          "nome": "Cachaça de banana",
+          "preco_centavos": 2000,
+          "ativo": true
+        },
+        {
+          "id": "cachaca-branca",
+          "nome": "Cachaça branca",
+          "preco_centavos": 2000,
+          "ativo": true
+        },
+        {
+          "id": "cachaca-de-jambu",
+          "nome": "Cachaça de jambu",
+          "preco_centavos": 1600,
+          "ativo": true
+        },
+        {
+          "id": "campari",
+          "nome": "Campari",
+          "preco_centavos": 1700,
+          "ativo": true
+        },
+        {
+          "id": "dom-luiz",
+          "nome": "Dom Luiz",
+          "preco_centavos": 2000,
+          "ativo": true
+        },
+        {
+          "id": "gin",
+          "nome": "Gin",
+          "preco_centavos": 2500,
+          "ativo": true
+        },
+        {
+          "id": "gin-premium",
+          "nome": "Gin Premium",
+          "preco_centavos": 2800,
+          "ativo": true
+        },
+        {
+          "id": "hidromel-garrafa",
+          "nome": "Hidromel (garrafa)",
+          "preco_centavos": 4900,
+          "ativo": true
+        },
+        {
+          "id": "jagermeister",
+          "nome": "Jägermeister",
+          "preco_centavos": 2900,
+          "ativo": true
+        },
+        {
+          "id": "jack-daniels",
+          "nome": "Jack Daniel's",
+          "preco_centavos": 2700,
+          "ativo": true
+        },
+        {
+          "id": "old-parr",
+          "nome": "Old Parr",
+          "preco_centavos": 2700,
+          "ativo": true
+        },
+        {
+          "id": "red-label",
+          "nome": "Red Label",
+          "preco_centavos": 2000,
+          "ativo": true
+        },
+        {
+          "id": "rum",
+          "nome": "Rum",
+          "preco_centavos": 1700,
+          "ativo": true
+        },
+        {
+          "id": "tanqueray",
+          "nome": "Tanqueray",
+          "preco_centavos": 2800,
+          "ativo": true
+        },
+        {
+          "id": "tequila",
+          "nome": "Tequila",
+          "preco_centavos": 2500,
+          "ativo": true
+        },
+        {
+          "id": "vodka",
+          "nome": "Vodka",
+          "preco_centavos": 2000,
+          "ativo": true
+        },
+        {
+          "id": "vodka-importada",
+          "nome": "Vodka importada",
+          "preco_centavos": 2600,
+          "ativo": true
+        }
+      ]
+    },
+    {
+      "id": "cervejas",
+      "nome": "Cervejas",
+      "observacao": "Consulte as opções no balcão",
+      "itens": []
+    }
+  ]
+}
