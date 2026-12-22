@@ -62,12 +62,15 @@
             <p data-banner="texto">Novo lançamento na comanda.</p>
             <div class="phone-banner-total"><span data-banner="rotulo">Novo total</span><strong data-banner="total">R$ 0,00</strong></div>
           </div>
-          <div class="phone-actions">
-            <button type="button" id="btnCriarComanda" class="phone-btn phone-btn-primary">Criar comanda</button>
-            <button type="button" id="btnVerComprovante" class="phone-btn">Ver comprovante</button>
-            <button type="button" id="btnSimulacao" class="phone-btn phone-btn-sim">Ver simulação</button>
-          </div>
         </div>
+      </div>
+      <div class="demo-controls" role="group" aria-label="Controles da demonstração">
+        <div class="demo-controls-btns">
+          <button type="button" id="btnCriarComanda" class="demo-ctrl demo-ctrl-primary">Criar comanda</button>
+          <button type="button" id="btnVerComprovante" class="demo-ctrl">Ver comprovante</button>
+          <button type="button" id="btnSimulacao" class="demo-ctrl demo-ctrl-sim">Ver simulação</button>
+        </div>
+        <p class="demo-controls-label">Controles da demo · a Carteira só mostra a comanda; quem lança os pedidos é o garçom</p>
       </div>
       <p class="phone-note">Ilustração — não é o app da Apple · dados só neste navegador</p>
     </section>
@@ -208,7 +211,6 @@
         <div><dt>Pago em</dt><dd data-campo="horaPagamento">--:--</dd></div>
       </dl>
       <p class="receipt-note">Pagamento apenas simulado. Confira o código e o relógio com o atendente na saída.</p>
-      <button type="button" class="btn btn-primary btn-block receipt-voltar" data-campo="voltar">Voltar à comanda</button>
     </section>
   </template>
 
@@ -234,7 +236,7 @@
         <p id="simContador" class="sim-contador">Cena 1 de 11</p>
         <div class="sim-legenda-wrap">
           <h3 id="simLegendaTitulo" class="sim-legenda-titulo">Cliente chega</h3>
-          <p id="simLegenda" class="sim-legenda">Ao chegar no pub, o iPhone sugere abrir a comanda 043 na Carteira.</p>
+          <p id="simLegenda" class="sim-legenda">Ao chegar no pub, o iPhone sugere abrir a comanda 043 na Carteira; o cliente só consulta o consumo.</p>
         </div>
         <div id="simProgresso" class="sim-progresso" role="group" aria-label="Ir para uma cena"></div>
         <div class="sim-controles">
@@ -242,7 +244,7 @@
           <button type="button" id="btnSimPlay" class="sim-btn sim-btn-primary">Reproduzir</button>
           <button type="button" id="btnSimAvancar" class="sim-btn">Avançar</button>
         </div>
-        <p class="sim-nota">Ilustração — não é o app da Apple. Nada aqui altera a comanda do modo livre.</p>
+        <p class="sim-nota">Ilustração — não é o app da Apple. A Carteira é só carteira: quem lança os pedidos é o garçom. Nada aqui altera a comanda do modo livre.</p>
       </aside>
     </div>
   </div>

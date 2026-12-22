@@ -127,8 +127,8 @@ img { max-width: 100%; }
   position: relative;
   flex: none;
   width: clamp(300px, 23vw, 326px);
-  height: min(648px, calc(100vh - 100px));
-  min-height: 550px;
+  height: min(648px, calc(100vh - 172px));
+  min-height: 500px;
   padding: 9px;
   border-radius: 46px;
   background: linear-gradient(155deg, #484037 0%, #17130f 42%, #2e2721 100%);
@@ -224,29 +224,46 @@ img { max-width: 100%; }
 }
 .wallet-dots { letter-spacing: 0.08em; opacity: 0.8; }
 .phone-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.phone-actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding-top: 8px; }
-.phone-btn {
+/* controles da demonstração ficam FORA do iPhone desenhado */
+.demo-controls {
+  flex: none;
+  width: min(100%, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.demo-controls-btns {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.demo-ctrl {
   appearance: none;
   min-height: 38px;
-  padding: 0 8px;
-  border: 1px solid rgba(236, 227, 211, 0.3);
+  padding: 0 4px;
+  border: 1px solid rgba(236, 227, 211, 0.28);
   border-radius: 12px;
-  background: rgba(15, 13, 11, 0.72);
+  background: rgba(26, 21, 18, 0.72);
   color: var(--cream);
   font-family: var(--sans);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: -0.005em;
+  line-height: 1.15;
+  white-space: nowrap;
   cursor: pointer;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   transition: filter 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
-.phone-btn:hover:not(:disabled) { border-color: rgba(236, 227, 211, 0.56); }
-.phone-btn-primary { background: var(--amber); border-color: transparent; color: #0F0D0B; }
-.phone-btn-primary:hover:not(:disabled) { filter: brightness(1.07); border-color: transparent; }
-.phone-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-.phone-note { color: var(--muted-2); font-size: 0.65rem; line-height: 1.35; text-align: center; max-width: 320px; }
+.demo-ctrl:hover:not(:disabled) { border-color: rgba(236, 227, 211, 0.56); }
+.demo-ctrl-primary { background: var(--amber); border-color: transparent; color: #0F0D0B; }
+.demo-ctrl-primary:hover:not(:disabled) { filter: brightness(1.07); border-color: transparent; }
+.demo-ctrl-sim { border-color: rgba(184, 134, 63, 0.58); color: #F1D5A4; }
+.demo-ctrl-sim:hover:not(:disabled) { border-color: var(--amber); }
+.demo-ctrl:disabled { opacity: 0.42; cursor: not-allowed; }
+.demo-controls-label { margin: 0; color: var(--muted); font-size: 0.58rem; line-height: 1.35; text-align: center; }
+.phone-note { color: var(--muted-2); font-size: 0.65rem; line-height: 1.35; text-align: center; max-width: 340px; }
 
 /* ---------- Apple Wallet mock ---------- */
 .pass-apple {
@@ -345,7 +362,6 @@ img { max-width: 100%; }
 .receipt-grid dd { margin: 2px 0 0; color: #fff; font-size: 10px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .receipt-grid dd.mono { font-family: var(--mono); letter-spacing: 0.02em; }
 .receipt-note { color: #BEB4A6; font-size: 8.6px; line-height: 1.42; }
-.receipt-voltar { min-height: 34px; border-radius: 10px; font-size: 0.72rem; }
 @keyframes pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 
 /* ---------- painel direito ---------- */
@@ -542,13 +558,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shad
 .menu-legenda { flex: none; margin: 6px 0 0; padding-top: 7px; border-top: 1px solid var(--line); color: var(--muted-2); font-size: 0.65rem; line-height: 1.4; }
 
 /* ---------- banner de notificação no iPhone (modo livre) ---------- */
-.phone-btn-sim {
-  grid-column: 1 / -1;
-  border-color: rgba(184, 134, 63, 0.58);
-  background: rgba(15, 13, 11, 0.82);
-  color: #F1D5A4;
-}
-.phone-btn-sim:hover:not(:disabled) { border-color: var(--amber); }
 .phone-banner {
   position: absolute;
   top: 50px;
@@ -1022,6 +1031,8 @@ textarea { min-height: 84px; padding: 10px 12px; border-radius: 12px; font-size:
   .top-note { display: none; }
 }
 @media (max-width: 720px) {
+  .demo-ctrl { min-height: 44px; font-size: 0.72rem; }
+  .demo-controls-label { font-size: 0.62rem; }
   .topbar { height: auto; min-height: 54px; flex-wrap: wrap; padding: 8px 14px; gap: 8px 12px; }
   .brand-text strong { font-size: 1rem; }
   .brand-text small { font-size: 0.58rem; }

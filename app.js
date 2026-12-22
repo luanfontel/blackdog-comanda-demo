@@ -534,7 +534,7 @@
   function verComprovante() {
     var comanda = comandaAtiva();
     if (!comanda || comanda.status !== 'paga') return;
-    visaoCelular = 'receipt';
+    visaoCelular = visaoCelular === 'receipt' ? 'card' : 'receipt';
     renderPhone();
     renderPhoneBotoes();
   }
@@ -679,25 +679,21 @@
     $('[data-campo="horaPagamento"]', fragmento).textContent = pagamento.hora || '—';
     var relogio = $('[data-campo="relogio"]', fragmento);
     if (relogio) relogio.textContent = horaComSegundos();
-    var voltar = $('[data-campo="voltar"]', fragmento);
-    if (voltar) voltar.addEventListener('click', function () {
-      visaoCelular = 'card';
-      renderPhone();
-      renderPhoneBotoes();
-    });
     alvo.append(fragmento);
   }
 
+  // Controles da demonstração ficam fora do iPhone; a tela do aparelho não tem botões.
   function renderPhoneBotoes() {
     var comanda = comandaAtiva();
     var paga = !!(comanda && comanda.status === 'paga');
     var btnComprovante = $('#btnVerComprovante');
-    if (btnComprovante) {
-      btnComprovante.disabled = !(paga && visaoCelular !== 'receipt');
-      btnComprovante.title = !paga
-        ? 'Disponível após o pagamento simulado da comanda ativa'
-        : (visaoCelular === 'receipt' ? 'Comprovante aberto no celular' : 'Abrir o comprovante PAGO da comanda ativa');
-    }
+    if (!btnComprovante) return;
+    var aberto = paga && visaoCelular === 'receipt';
+    btnComprovante.disabled = !paga;
+    btnComprovante.textContent = aberto ? 'Voltar ao cartão' : 'Ver comprovante';
+    btnComprovante.title = !paga
+      ? 'Disponível após o pagamento simulado da comanda ativa'
+      : (aberto ? 'Voltar ao cartão da comanda ativa no iPhone' : 'Mostrar o comprovante PAGO da comanda ativa no iPhone');
   }
 
   // ---------------------------------------------------------------------
@@ -1005,7 +1001,7 @@
     var sugestao = elem('div', 'sim-lock-suggestion');
     sugestao.append(criarAppRowSim('agora'));
     sugestao.append(elem('strong', null, 'Você está perto do Black Dog'));
-    sugestao.append(elem('p', null, 'Toque para abrir a comanda 043 na Carteira e ver o consumo.'));
+    sugestao.append(elem('p', null, 'Toque para ver o consumo da comanda 043 na Carteira. Pedidos, só com o garçom.'));
     lock.append(sugestao);
     alvo.append(lock);
   }
@@ -1015,17 +1011,17 @@
     lock.append(criarStatusSim('18:43'));
     var sheet = elem('div', 'sim-sheet');
     sheet.append(elem('div', 'sim-grabber'));
-    sheet.append(elem('h3', null, 'Adicionar à Carteira'));
-    sheet.append(elem('p', 'sim-sheet-sub', 'Black Dog English Pub · passe da comanda'));
+    sheet.append(elem('h3', null, 'Adicionar passe à Carteira'));
+    sheet.append(elem('p', 'sim-sheet-sub', 'Black Dog English Pub · passe da comanda 043'));
     var preview = elem('div', 'sim-sheet-preview');
     var icon = elem('span', 'sim-app-icon');
     icon.append(criarIconeDog());
     var info = elem('div', 'sim-sheet-preview-info');
-    info.append(elem('strong', null, 'Black Dog · Comanda 043'), elem('span', null, 'Passe ilustrativo da comanda'), elem('b', null, 'R$ 0,00'));
+    info.append(elem('strong', null, 'Black Dog · Comanda 043'), elem('span', null, 'Passe ilustrativo — só mostra o consumo'), elem('b', null, 'R$ 0,00'));
     preview.append(icon, info);
     sheet.append(preview);
-    sheet.append(elem('div', 'sim-sheet-add', 'Adicionar à Carteira'));
-    sheet.append(elem('p', 'sim-sheet-note', 'Ilustração — não é o app da Apple. Nada é adicionado de verdade.'));
+    sheet.append(elem('div', 'sim-sheet-add', 'Adicionar passe à Carteira'));
+    sheet.append(elem('p', 'sim-sheet-note', 'Ilustração — não é o app da Apple. A Carteira não faz pedidos: quem lança é o garçom.'));
     lock.append(sheet);
     alvo.append(lock);
   }
@@ -1088,7 +1084,7 @@
     var tela = criarTelaBloqueadaSim('18:46');
     tela.notificacao.append(elem('strong', null, 'Comanda 043 atualizada'));
     tela.notificacao.append(elem('p', null, 'Novo total: ' + reais(SIM_HAMBURGUER.precoCentavos)));
-    tela.notificacao.append(elem('small', null, '1× ' + SIM_HAMBURGUER.nome + ' lançado'));
+    tela.notificacao.append(elem('small', null, 'Garçom lançou 1× ' + SIM_HAMBURGUER.nome));
     alvo.append(tela.lock);
   }
 
@@ -1096,7 +1092,7 @@
     var tela = criarTelaBloqueadaSim('18:48');
     tela.notificacao.append(elem('strong', null, 'Comanda 043 atualizada'));
     tela.notificacao.append(elem('p', null, 'Novo total: ' + reais(totalSim())));
-    tela.notificacao.append(elem('small', null, SIM_QTD_CAIPIRINHA + '× ' + SIM_CAIPIRINHA.nome + ' lançadas'));
+    tela.notificacao.append(elem('small', null, 'Garçom lançou ' + SIM_QTD_CAIPIRINHA + '× ' + SIM_CAIPIRINHA.nome));
     alvo.append(tela.lock);
   }
 
@@ -1250,12 +1246,12 @@
   }
 
   var SIM_CENAS = [
-    { id: 'chega', classe: 'sim-scene-lock', titulo: 'Cliente chega', legenda: 'Ao chegar no pub, o iPhone sugere abrir a comanda 043 na Carteira.', render: renderSimPerto },
-    { id: 'adicionar', classe: 'sim-scene-sheet', titulo: 'Adicionar à Carteira', legenda: 'A comanda 043 entra na Carteira com R$ 0,00; nada é adicionado de verdade.', render: renderSimAdicionar },
-    { id: 'hamburguer', classe: 'sim-scene-lock', titulo: 'Garçom lança o hambúrguer', legenda: 'Notificação no iPhone: 1× BD Frango (R$ 34,00), novo total de R$ 34,00.', render: renderSimNotificacaoHamburguer },
-    { id: 'caipirinhas', classe: 'sim-scene-lock', titulo: 'Garçom lança as caipirinhas', legenda: 'Notificação: 4× Caipirinha (R$ 22,00 cada), novo total de R$ 122,00.', render: renderSimNotificacaoCaipirinha },
-    { id: 'consumo', classe: 'sim-scene-wallet', titulo: 'Cliente confere o consumo', legenda: 'No cartão: 1× BD Frango (R$ 34,00) + 4× Caipirinha (R$ 88,00) = R$ 122,00.', render: renderSimConsumo },
-    { id: 'checkout', classe: 'sim-scene-totem', titulo: 'CHECKOUT no totem', legenda: 'O totem lê o QR e mostra itens, quantidades, subtotais e total; Pix escolhido.', render: renderSimCheckout },
+    { id: 'chega', classe: 'sim-scene-lock', titulo: 'Cliente chega', legenda: 'Ao chegar no pub, o iPhone sugere abrir a comanda 043 na Carteira; o cliente só consulta o consumo.', render: renderSimPerto },
+    { id: 'adicionar', classe: 'sim-scene-sheet', titulo: 'Adicionar à Carteira', legenda: 'A Carteira só guarda o passe da comanda 043 com R$ 0,00; ela não faz pedidos — quem lança é o garçom.', render: renderSimAdicionar },
+    { id: 'hamburguer', classe: 'sim-scene-lock', titulo: 'Garçom lança o hambúrguer', legenda: 'Quem lança os pedidos é o garçom: 1× BD Frango (R$ 34,00). O iPhone só recebe a notificação com o novo total de R$ 34,00.', render: renderSimNotificacaoHamburguer },
+    { id: 'caipirinhas', classe: 'sim-scene-lock', titulo: 'Garçom lança as caipirinhas', legenda: 'Quem lança os pedidos é o garçom: 4× Caipirinha (R$ 22,00 cada). O iPhone só recebe a notificação com o novo total de R$ 122,00.', render: renderSimNotificacaoCaipirinha },
+    { id: 'consumo', classe: 'sim-scene-wallet', titulo: 'Cliente confere o consumo', legenda: 'O cliente só confere o consumo no cartão: 1× BD Frango (R$ 34,00) + 4× Caipirinha (R$ 88,00) = R$ 122,00.', render: renderSimConsumo },
+    { id: 'checkout', classe: 'sim-scene-totem', titulo: 'CHECKOUT no totem', legenda: 'O cliente faz o CHECKOUT no totem: o QR é lido e o resumo mostra itens, quantidades, subtotais e total; Pix escolhido.', render: renderSimCheckout },
     { id: 'pix', classe: 'sim-scene-totem', titulo: 'Pix simulado', legenda: 'QR Pix ilustrativo e falso: processando pagamento simulado, sem cobrança real.', render: renderSimPix },
     { id: 'aprovado', classe: 'sim-scene-totem', titulo: 'Pagamento aprovado', legenda: 'Pix simulado aprovado no totem; nenhuma cobrança real.', render: renderSimTotemAprovado },
     { id: 'confirmacao', classe: 'sim-scene-lock', titulo: 'Pagamento confirmado', legenda: 'Na tela bloqueada: “Pagamento confirmado — comanda paga, está tudo certo”.', render: renderSimNotificacaoPaga },
