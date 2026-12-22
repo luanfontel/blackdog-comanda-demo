@@ -32,6 +32,7 @@
   var toastTimer = null;
   var bannerTimer = null;
   var bannerAnimId = null;
+  var qrAmpliadoAberto = false;
   var simCenaAtual = 0;
   var simTocando = false;
   var simTimer = null;
@@ -573,6 +574,7 @@
     atendenteEtapa = 'inicio';
     totemLeitura = canal === 'totem';
     caixaLeitura = canal === 'caixa';
+    fecharQrAmpliado();
     salvarEstado();
     renderTudo();
     if (abaAtiva === 'totem' || abaAtiva === 'caixa') renderOperacaoAtiva();
@@ -613,6 +615,7 @@
     totemLeitura = false;
     caixaLeitura = false;
     abaAtiva = 'atendente';
+    fecharQrAmpliado();
     esconderBannerCelular();
     salvarEstado();
     renderTudo();
@@ -652,6 +655,7 @@
     atendenteEtapa = 'inicio';
     totemLeitura = false;
     caixaLeitura = false;
+    fecharQrAmpliado();
     esconderBannerCelular();
     salvarEstado();
     renderTudo();
@@ -667,6 +671,7 @@
 
   function verComprovante() {
     if (!ultimaComandaPaga()) return;
+    fecharQrAmpliado();
     visaoCelular = visaoCelular === 'receipt' ? 'card' : 'receipt';
     renderPhone();
     renderPhoneBotoes();
@@ -680,6 +685,7 @@
     totemLeitura = false;
     caixaLeitura = false;
     linhaCancelandoId = null;
+    fecharQrAmpliado();
     esconderBannerCelular();
     fecharCancelar();
     fecharFechamento();
@@ -740,6 +746,231 @@
     }
   }
 
+  // ---------------------------------------------------------------------
+  // QR code real, gerado localmente (QR versão 1-M, modo byte) para o cartão.
+  // Codifica somente o código do cartão (ex.: "BD-0001"), sem URL nem dados extras.
+  // ---------------------------------------------------------------------
+  var QR_GF_EXP = new Array(512);
+  var QR_GF_LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      QR_GF_EXP[i] = x;
+      QR_GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11D;
+    }
+    for (var j = 255; j < 512; j++) QR_GF_EXP[j] = QR_GF_EXP[j - 255];
+  })();
+
+  function qrGfMul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+  }
+
+  function qrPolyMul(a, b) {
+    var out = new Array(a.length + b.length - 1).fill(0);
+    for (var i = 0; i < a.length; i++) {
+      for (var j = 0; j < b.length; j++) out[i + j] ^= qrGfMul(a[i], b[j]);
+    }
+    return out;
+  }
+
+  function qrReedSolomon(data, ecCount) {
+    var gen = [1];
+    for (var i = 0; i < ecCount; i++) gen = qrPolyMul(gen, [1, QR_GF_EXP[i]]);
+    var rem = new Array(ecCount).fill(0);
+    for (var d = 0; d < data.length; d++) {
+      var factor = data[d] ^ rem[0];
+      rem.shift();
+      rem.push(0);
+      for (var j = 0; j < ecCount; j++) rem[j] ^= qrGfMul(gen[j + 1], factor);
+    }
+    return rem;
+  }
+
+  function qrEncodeBytes(texto) {
+    var bytes = [];
+    for (var i = 0; i < texto.length; i++) {
+      var code = texto.charCodeAt(i);
+      if (code < 0x80) bytes.push(code);
+      else if (code < 0x800) { bytes.push(0xC0 | (code >> 6), 0x80 | (code & 0x3F)); }
+      else { bytes.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F)); }
+    }
+    return bytes;
+  }
+
+  function gerarMatrizQr(texto) {
+    var bytes = qrEncodeBytes(texto);
+    if (bytes.length > 14) throw new Error('QR: texto longo para a versão 1-M');
+    var dataCodewords = 16;
+    var ecCodewords = 10;
+    var size = 21;
+    var bits = [];
+    function pushBits(valor, qtd) {
+      for (var b = qtd - 1; b >= 0; b--) bits.push((valor >> b) & 1);
+    }
+    pushBits(0x4, 4);
+    pushBits(bytes.length, 8);
+    bytes.forEach(function (b) { pushBits(b, 8); });
+    var capacityBits = dataCodewords * 8;
+    for (var t = 0; t < 4 && bits.length < capacityBits; t++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    var codewords = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var val = 0;
+      for (var k = 0; k < 8; k++) val = (val << 1) | bits[i + k];
+      codewords.push(val);
+    }
+    var pads = [0xEC, 0x11];
+    var pi = 0;
+    while (codewords.length < dataCodewords) codewords.push(pads[pi++ % 2]);
+    var ec = qrReedSolomon(codewords, ecCodewords);
+    var all = codewords.concat(ec);
+
+    var mat = [];
+    var func = [];
+    for (var r = 0; r < size; r++) {
+      mat.push(new Array(size).fill(false));
+      func.push(new Array(size).fill(false));
+    }
+    function setFunc(x, y, dark) {
+      if (x < 0 || y < 0 || x >= size || y >= size) return;
+      mat[y][x] = dark;
+      func[y][x] = true;
+    }
+    [[0, 0], [size - 7, 0], [0, size - 7]].forEach(function (pos) {
+      var x0 = pos[0], y0 = pos[1];
+      for (var dy = -1; dy <= 7; dy++) {
+        for (var dx = -1; dx <= 7; dx++) {
+          var x = x0 + dx, y = y0 + dy;
+          if (x < 0 || y < 0 || x >= size || y >= size) continue;
+          var dentro = dx >= 0 && dx <= 6 && dy >= 0 && dy <= 6;
+          var dark = false;
+          if (dentro) {
+            var borda = dx === 0 || dx === 6 || dy === 0 || dy === 6;
+            var centro = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
+            dark = borda || centro;
+          }
+          setFunc(x, y, dark);
+        }
+      }
+    });
+    for (var ti = 8; ti <= size - 9; ti++) {
+      setFunc(ti, 6, ti % 2 === 0);
+      setFunc(6, ti, ti % 2 === 0);
+    }
+    for (var fq = 0; fq <= 8; fq++) {
+      if (fq !== 6) { func[8][fq] = true; func[fq][8] = true; }
+    }
+    for (var fq2 = size - 8; fq2 < size; fq2++) {
+      func[8][fq2] = true;
+      func[fq2][8] = true;
+    }
+    func[size - 8][8] = true;
+    mat[size - 8][8] = true;
+
+    var mask = 0;
+    var bitIdx = 0;
+    var totalBits = all.length * 8;
+    var upward = true;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        var y = upward ? size - 1 - vert : vert;
+        for (var j = 0; j < 2; j++) {
+          var x = right - j;
+          if (func[y][x]) continue;
+          var bit = 0;
+          if (bitIdx < totalBits) bit = (all[Math.floor(bitIdx / 8)] >> (7 - (bitIdx % 8))) & 1;
+          bitIdx += 1;
+          var darkData = bit === 1;
+          if (((y + x) % 2) === 0) darkData = !darkData;
+          mat[y][x] = darkData;
+          func[y][x] = true;
+        }
+      }
+      upward = !upward;
+    }
+
+    var ecLevelBits = 0; // nível M
+    var dataFmt = (ecLevelBits << 3) | mask;
+    var remFmt = dataFmt;
+    for (var ff = 0; ff < 10; ff++) remFmt = (remFmt << 1) ^ ((remFmt >>> 9) * 0x537);
+    var fmt = ((dataFmt << 10) | remFmt) ^ 0x5412;
+    function fmtBit(idx) { return ((fmt >>> idx) & 1) !== 0; }
+    for (var fa = 0; fa <= 5; fa++) setFunc(8, fa, fmtBit(fa));
+    setFunc(8, 7, fmtBit(6));
+    setFunc(8, 8, fmtBit(7));
+    setFunc(7, 8, fmtBit(8));
+    for (var fb = 9; fb < 15; fb++) setFunc(14 - fb, 8, fmtBit(fb));
+    for (var fc = 0; fc < 8; fc++) setFunc(size - 1 - fc, 8, fmtBit(fc));
+    for (var fd = 0; fd < 7; fd++) setFunc(8, size - 7 + fd, fmtBit(8 + fd));
+    setFunc(8, size - 8, true);
+    return mat;
+  }
+
+  function desenharQrReal(canvas, texto) {
+    if (!canvas || typeof canvas.getContext !== 'function') return;
+    var matriz;
+    try { matriz = gerarMatrizQr(texto); } catch (erro) { return; }
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var quiet = 4;
+    var modulos = matriz.length + quiet * 2;
+    var celula = canvas.width / modulos;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0F0D0B';
+    for (var y = 0; y < matriz.length; y++) {
+      for (var x = 0; x < matriz.length; x++) {
+        if (!matriz[y][x]) continue;
+        ctx.fillRect((x + quiet) * celula, (y + quiet) * celula, Math.ceil(celula), Math.ceil(celula));
+      }
+    }
+  }
+
+  function abrirQrAmpliado() {
+    if (!estado.cartao) return;
+    var overlay = $('#qrAmpliado');
+    if (!overlay) return;
+    var codigo = estado.cartao.codigo;
+    var nome = estado.cartao.nome;
+    var codigoEl = $('#qrAmpliadoCodigo');
+    var nomeEl = $('#qrAmpliadoNome');
+    if (codigoEl) codigoEl.textContent = codigo;
+    if (nomeEl) nomeEl.textContent = nome;
+    desenharQrReal($('#qrAmpliadoCanvas'), codigo);
+    overlay.setAttribute('aria-label', 'QR ampliado do cartão ' + codigo + ', ' + nome + '. Toque para fechar');
+    overlay.hidden = false;
+    qrAmpliadoAberto = true;
+    overlay.focus();
+  }
+
+  function fecharQrAmpliado() {
+    var overlay = $('#qrAmpliado');
+    if (overlay) overlay.hidden = true;
+    qrAmpliadoAberto = false;
+  }
+
+  function abrirSimQrAmpliado() {
+    var overlay = $('#simQrAmpliado');
+    if (!overlay) return;
+    var codigoEl = $('#simQrAmpliadoCodigo');
+    var nomeEl = $('#simQrAmpliadoNome');
+    if (codigoEl) codigoEl.textContent = SIM_CARTAO.codigo;
+    if (nomeEl) nomeEl.textContent = SIM_CARTAO.nome;
+    desenharQrReal($('#simQrAmpliadoCanvas'), SIM_CARTAO.codigo);
+    overlay.setAttribute('aria-label', 'QR ampliado do cartão ' + SIM_CARTAO.codigo + ', ' + SIM_CARTAO.nome + '. Toque para fechar');
+    overlay.hidden = false;
+    overlay.focus();
+  }
+
+  function fecharSimQrAmpliado() {
+    var overlay = $('#simQrAmpliado');
+    if (overlay) overlay.hidden = true;
+  }
+
   function renderPhone() {
     var alvo = $('#phoneContent');
     if (!alvo) return;
@@ -761,7 +992,7 @@
     renderCartao(alvo, comandaAtiva());
   }
 
-  function criarCartaoElemento(comanda, cartaoCodigo, cartaoNome) {
+  function criarCartaoElemento(comanda, cartaoCodigo, cartaoNome, contexto) {
     var template = $('#tplCard');
     if (!template || !comanda) return null;
     var fragmento = template.content.cloneNode(true);
@@ -769,6 +1000,7 @@
     if (!raiz) return null;
     var codigoCartao = cartaoCodigo || (estado.cartao && estado.cartao.codigo) || CARTAO_FIXO.codigo;
     var nomeCartao = cartaoNome || (estado.cartao && estado.cartao.nome) || CARTAO_FIXO.nome;
+    var ehSimulacao = contexto === 'sim';
     var paga = comanda.status === 'paga';
     var total = paga ? 0 : totalComanda(comanda);
     var totalPago = totalComanda(comanda);
@@ -790,7 +1022,19 @@
     }
 
     var canvas = $('[data-campo="qr"]', raiz);
-    desenharQrIlustrativo(canvas, codigoCartao);
+    desenharQrReal(canvas, codigoCartao);
+    var qrBotao = $('[data-campo="qrBotao"]', raiz);
+    var qrAmpliar = $('[data-campo="qrAmpliar"]', raiz);
+    var abrirQr = function (evento) {
+      if (evento) { evento.preventDefault(); evento.stopPropagation(); }
+      if (ehSimulacao) abrirSimQrAmpliado();
+      else abrirQrAmpliado();
+    };
+    if (qrBotao) {
+      qrBotao.setAttribute('aria-label', 'Toque para ampliar o QR do cartão ' + codigoCartao);
+      qrBotao.addEventListener('click', abrirQr);
+    }
+    if (qrAmpliar) qrAmpliar.addEventListener('click', abrirQr);
 
     var ativos = comanda.itens.filter(function (item) { return !item.cancelado; });
     var lista = $('[data-campo="itens"]', raiz);
@@ -1467,10 +1711,10 @@
   function criarMiniQrSim(texto, rotulo) {
     var mini = elem('div', 'sim-lido-qr');
     var canvas = document.createElement('canvas');
-    canvas.width = 120;
-    canvas.height = 120;
-    canvas.setAttribute('aria-label', rotulo || ('QR ilustrativo do cartão ' + texto));
-    desenharQrIlustrativo(canvas, texto);
+    canvas.width = 232;
+    canvas.height = 232;
+    canvas.setAttribute('aria-label', rotulo || ('QR code do cartão ' + texto));
+    desenharQrReal(canvas, texto);
     mini.append(canvas);
     return mini;
   }
@@ -1533,9 +1777,26 @@
     var head = elem('div', 'sim-wallet-head');
     head.append(elem('span', null, 'Carteira'), elem('span', null, '•••'));
     wrap.append(head);
-    var cartao = criarCartaoElemento(comanda, SIM_CARTAO.codigo, SIM_CARTAO.nome);
+    var cartao = criarCartaoElemento(comanda, SIM_CARTAO.codigo, SIM_CARTAO.nome, 'sim');
     if (cartao) wrap.append(cartao);
     alvo.append(wrap);
+  }
+
+  function renderSimQrAmpliado(alvo) {
+    var tela = elem('div', 'sim-qr-cena');
+    tela.append(elem('span', 'qra-topo', 'Cartão Black Dog · leitura do garçom'));
+    var qrWrap = elem('span', 'qra-qr');
+    var canvas = document.createElement('canvas');
+    canvas.width = 696;
+    canvas.height = 696;
+    canvas.setAttribute('aria-label', 'QR code do cartão BD-0001');
+    desenharQrReal(canvas, SIM_CARTAO.codigo);
+    qrWrap.append(canvas);
+    tela.append(qrWrap);
+    tela.append(elem('strong', 'qra-codigo', SIM_CARTAO.codigo));
+    tela.append(elem('span', 'qra-nome', SIM_CARTAO.nome));
+    tela.append(elem('span', 'qra-fechar', 'Toque para fechar'));
+    alvo.append(tela);
   }
 
   function renderSimCartaoFixo(alvo) {
@@ -1734,6 +1995,7 @@
     { id: 'chega', classe: 'sim-scene-lock', titulo: 'Cliente chega e lê o QR da entrada', legenda: 'Ao chegar, o cliente lê o QR da entrada e cria uma única vez o cartão fixo BD-0001 (Cliente Demo).', render: renderSimChega },
     { id: 'adicionar', classe: 'sim-scene-sheet', titulo: 'Adicionar passe à Carteira', legenda: 'O cartão fixo BD-0001 entra na Carteira com R$ 0,00; ele é reutilizado em todas as noites e a Carteira não faz pedidos.', render: renderSimAdicionar },
     { id: 'cartao-fixo', classe: 'sim-scene-wallet', titulo: 'Cartão fixo na Carteira', legenda: 'O cartão BD-0001 abre a comanda 001 desta noite com R$ 0,00; uma comanda aberta por cartão.', render: renderSimCartaoFixo },
+    { id: 'qr-ampliado', classe: 'sim-scene-qr', titulo: 'QR ampliado para o garçom ler', legenda: 'O cliente toca no QR do cartão e mostra a tela ampliada para o garçom ler; é a única ação no celular e não há pedidos pelo cliente.', render: renderSimQrAmpliado },
     { id: 'atendente', classe: 'sim-scene-totem', titulo: 'Atendente lê o QR do cartão', legenda: 'O atendente lê o QR do cartão (simulado), confere o nome Cliente Demo, confirma e só então lança os itens.', render: renderSimAtendente },
     { id: 'hamburguer', classe: 'sim-scene-lock', titulo: 'Garçom lança o hambúrguer', legenda: 'Quem lança os pedidos é o garçom: após ler o QR e confirmar Cliente Demo, lança 1× BD Frango (R$ 34,00). O iPhone só recebe a notificação.', render: renderSimNotificacaoHamburguer },
     { id: 'caipirinhas', classe: 'sim-scene-lock', titulo: 'Garçom lança as caipirinhas', legenda: 'Quem lança os pedidos é o garçom: lança 4× Caipirinha (R$ 22,00 cada). O iPhone só recebe a notificação com o novo total de R$ 122,00.', render: renderSimNotificacaoCaipirinha },
@@ -1783,6 +2045,7 @@
 
   function irParaCenaSim(indice) {
     if (!SIM_CENAS.length) return;
+    fecharSimQrAmpliado();
     simCenaAtual = Math.max(0, Math.min(SIM_CENAS.length - 1, indice));
     var cena = SIM_CENAS[simCenaAtual];
     var alvo = $('#simCena');
@@ -1847,6 +2110,7 @@
     if (!overlay) return;
     esconderBannerCelular();
     pausarSimulacao();
+    fecharSimQrAmpliado();
     simCenaAtual = 0;
     simTocando = false;
     construirProgressoSim();
@@ -1859,6 +2123,7 @@
 
   function fecharSimulacao() {
     pausarSimulacao();
+    fecharSimQrAmpliado();
     var overlay = $('#simulacao');
     if (overlay) overlay.hidden = true;
     document.body.classList.remove('sim-aberta');
@@ -1942,12 +2207,24 @@
     var btnSimPlay = $('#btnSimPlay');
     if (btnSimPlay) btnSimPlay.addEventListener('click', alternarReproducaoSim);
 
+    var qrOverlay = $('#qrAmpliado');
+    if (qrOverlay) qrOverlay.addEventListener('click', fecharQrAmpliado);
+    var simQrOverlay = $('#simQrAmpliado');
+    if (simQrOverlay) simQrOverlay.addEventListener('click', fecharSimQrAmpliado);
+
     document.addEventListener('keydown', function (evento) {
+      if (evento.key === 'Escape' && qrAmpliadoAberto) {
+        evento.preventDefault();
+        fecharQrAmpliado();
+        return;
+      }
       var overlay = $('#simulacao');
       if (!overlay || overlay.hidden) return;
       if (evento.key === 'Escape') {
         evento.preventDefault();
-        fecharSimulacao();
+        var simQr = $('#simQrAmpliado');
+        if (simQr && !simQr.hidden) fecharSimQrAmpliado();
+        else fecharSimulacao();
       } else if (evento.key === 'ArrowRight') {
         evento.preventDefault();
         avancarSim();

@@ -62,6 +62,13 @@
             <p data-banner="texto">Novo lançamento na comanda.</p>
             <div class="phone-banner-total"><span data-banner="rotulo">Novo total</span><strong data-banner="total">R$ 0,00</strong></div>
           </div>
+          <button type="button" id="qrAmpliado" class="qr-ampliado" hidden aria-label="QR ampliado do cartão. Toque para fechar">
+            <span class="qra-topo">Cartão Black Dog</span>
+            <span class="qra-qr"><canvas id="qrAmpliadoCanvas" width="696" height="696" aria-label="QR code do cartão BD-0001"></canvas></span>
+            <strong class="qra-codigo" id="qrAmpliadoCodigo">BD-0001</strong>
+            <span class="qra-nome" id="qrAmpliadoNome">Cliente Demo</span>
+            <span class="qra-fechar">Toque para fechar</span>
+          </button>
         </div>
       </div>
       <div class="demo-controls" role="group" aria-label="Controles da demonstração">
@@ -187,8 +194,11 @@
           </div>
         </div>
         <div class="pa-qr">
-          <div class="qr-box"><canvas data-campo="qr" width="232" height="232" aria-label="QR ilustrativo do cartão"></canvas></div>
+          <button type="button" class="qr-box" data-campo="qrBotao" aria-label="Toque para ampliar o QR do cartão">
+            <canvas data-campo="qr" width="232" height="232" aria-label="QR code do cartão BD-0001"></canvas>
+          </button>
           <span class="pa-qr-code" data-campo="codigo">BD-0001</span>
+          <button type="button" class="qr-ampliar" data-campo="qrAmpliar">Toque para ampliar</button>
         </div>
       </div>
       <div class="pa-itens-wrap">
@@ -233,6 +243,13 @@
         <div class="sim-phone" aria-label="Maquete ilustrativa de iPhone do cliente">
           <div class="sim-phone-screen">
             <div id="simCena" class="sim-scene"></div>
+            <button type="button" id="simQrAmpliado" class="qr-ampliado sim-qr-ampliado" hidden aria-label="QR ampliado do cartão. Toque para fechar">
+              <span class="qra-topo">Cartão Black Dog</span>
+              <span class="qra-qr"><canvas id="simQrAmpliadoCanvas" width="696" height="696" aria-label="QR code do cartão BD-0001"></canvas></span>
+              <strong class="qra-codigo" id="simQrAmpliadoCodigo">BD-0001</strong>
+              <span class="qra-nome" id="simQrAmpliadoNome">Cliente Demo</span>
+              <span class="qra-fechar">Toque para fechar</span>
+            </button>
           </div>
         </div>
       </div>
@@ -245,7 +262,7 @@
           <button type="button" id="btnFecharSimulacao" class="sim-close" aria-label="Fechar simulação">×</button>
         </div>
         <div class="sim-selo" role="status">Demonstração — pagamentos simulados</div>
-        <p id="simContador" class="sim-contador">Cena 1 de 16</p>
+        <p id="simContador" class="sim-contador">Cena 1 de 17</p>
         <div class="sim-legenda-wrap">
           <h3 id="simLegendaTitulo" class="sim-legenda-titulo">Cliente chega e lê o QR da entrada</h3>
           <p id="simLegenda" class="sim-legenda">Ao chegar, o cliente lê o QR da entrada e cria uma única vez o cartão fixo BD-0001 (Cliente Demo).</p>

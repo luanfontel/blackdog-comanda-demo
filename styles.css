@@ -300,15 +300,49 @@ img { max-width: 100%; }
 .pa-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 8px; min-width: 0; }
 .pa-field-wide { grid-column: 1 / -1; }
 .pa-value { display: block; margin-top: 2px; color: #fff; font-size: 11.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-.pa-status { display: inline-flex; align-items: center; gap: 5px; color: #fff; font-size: 9.4px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.25; text-transform: uppercase; white-space: nowrap; }
+.pa-status { display: inline-flex; align-items: center; gap: 4px; color: #fff; font-size: 9px; font-weight: 700; letter-spacing: 0; line-height: 1.25; text-transform: uppercase; white-space: nowrap; }
 .pa-status::before { content: ""; width: 5px; height: 5px; flex: none; border-radius: 50%; background: #D8A960; box-shadow: 0 0 0 3px rgba(216, 169, 96, 0.17); }
 .pa-check { width: 13px; height: 13px; flex: none; display: block; }
 .pa-status.is-paid { color: #F1D5A4; }
 .pa-status.is-paid::before { display: none; }
-.pa-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.qr-box { width: 76px; height: 76px; padding: 5px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.pa-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.qr-box {
+  appearance: none;
+  display: block;
+  width: 100px;
+  height: 100px;
+  padding: 5px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.qr-box:hover { box-shadow: 0 0 0 2px rgba(232, 180, 76, 0.85); }
+.qr-box:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .qr-box canvas { display: block; width: 100%; height: 100%; border-radius: 2px; }
 .pa-qr-code { color: #D8D1C8; font-size: 8.8px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.qr-ampliar {
+  appearance: none;
+  margin-top: 1px;
+  padding: 3px 7px;
+  border: 1px solid rgba(236, 227, 211, 0.28);
+  border-radius: 999px;
+  background: rgba(15, 13, 11, 0.55);
+  color: #F3D7A4;
+  font-family: var(--sans);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.qr-ampliar:hover { border-color: rgba(232, 180, 76, 0.85); background: rgba(184, 134, 63, 0.22); }
+.qr-ampliar:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.pa-fields { gap: 7px; }
 .pa-itens-wrap { padding: 7px 12px 9px; border-top: 1px solid rgba(255, 255, 255, 0.11); }
 .pa-itens { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; max-height: 80px; overflow-y: auto; }
 .pa-itens li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: #E6DDD0; font-size: 9.6px; line-height: 1.4; }
@@ -323,6 +357,48 @@ img { max-width: 100%; }
 .phone-vazio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; text-align: center; color: #ECE3D3; font-family: var(--wallet); }
 .phone-vazio strong { font-size: 15px; line-height: 1.25; }
 .phone-vazio p { margin: 0; color: #C9BFB2; font-size: 11px; line-height: 1.45; }
+
+/* QR ampliado (única ação no celular) — ocupa a tela do iPhone com fundo branco */
+.qr-ampliado {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 22px 16px 18px;
+  border: 0;
+  border-radius: inherit;
+  background: #ffffff;
+  color: #0F0D0B;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--sans);
+  text-align: center;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.qr-ampliado[hidden] { display: none !important; }
+.qr-ampliado:focus-visible { outline: 3px solid var(--amber); outline-offset: -5px; }
+.qra-topo { color: #6B5B45; font-size: 9.5px; font-weight: 800; letter-spacing: 0.13em; line-height: 1.3; text-transform: uppercase; }
+.qra-qr { display: block; width: min(90%, 310px); padding: 0; background: #fff; }
+.qra-qr canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+.qra-codigo { color: #0F0D0B; font-family: var(--mono); font-size: 23px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.1; }
+.qra-nome { color: #3A3128; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.qra-fechar { margin-top: 7px; padding: 6px 13px; border: 1px solid rgba(15, 13, 11, 0.24); border-radius: 999px; background: rgba(184, 134, 63, 0.14); color: #2A2117; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.3; }
+.sim-qr-ampliado { padding: 24px 16px 20px; }
+.sim-qr-ampliado .qra-qr { width: min(88%, 300px); }
+.sim-qr-ampliado .qra-codigo { font-size: 26px; }
+.sim-qr-ampliado .qra-nome { font-size: 15px; }
+.sim-scene-qr { background: #ffffff; color: #0F0D0B; padding: 0; }
+.sim-qr-cena { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px 16px 20px; text-align: center; }
+.sim-qr-cena .qra-qr { width: min(88%, 300px); }
+.sim-qr-cena .qra-codigo { font-size: 26px; }
+.sim-qr-cena .qra-nome { font-size: 15px; }
 
 /* ---------- comprovante no iPhone ---------- */
 .receipt {
@@ -713,10 +789,10 @@ body.sim-aberta { overflow: hidden; }
 }
 .sim-legenda-titulo { margin: 0; font-family: var(--serif); font-size: 1.28rem; font-weight: 500; line-height: 1.1; letter-spacing: -0.025em; color: var(--cream); }
 .sim-legenda { margin: 0; color: #D5CBBE; font-size: 0.85rem; line-height: 1.52; }
-.sim-progresso { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 1px 0; }
+.sim-progresso { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; padding: 1px 0; }
 .sim-dot {
   appearance: none;
-  width: 16px;
+  width: 15px;
   height: 20px;
   padding: 0;
   display: inline-flex;
