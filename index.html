@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0F0D0B">
   <meta name="robots" content="noindex, nofollow">
   <meta name="googlebot" content="noindex, nofollow">
-  <meta name="description" content="Demonstração estática da comanda digital do Black Dog English Pub — pagamentos simulados.">
-  <title>Demonstração — Comanda Digital · Black Dog English Pub</title>
+  <meta name="description" content="Demonstração estática do cartão fixo do Black Dog English Pub — pagamentos simulados.">
+  <title>Demonstração — Cartão do Cliente · Black Dog English Pub</title>
   <link rel="icon" type="image/png" href="https://blackdogpub.com.br/assets/logo-black-dog-cream.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,11 +25,11 @@
   </svg>
 
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Demonstração da comanda digital do Black Dog English Pub">
+    <a class="brand" href="./" aria-label="Demonstração do cartão do cliente do Black Dog English Pub">
       <img src="https://blackdogpub.com.br/assets/logo-black-dog-cream.png" alt="" width="40" height="42">
       <span class="brand-text">
         <strong>Black Dog English Pub</strong>
-        <small>Comanda digital · demonstração</small>
+        <small>Cartão do cliente · demonstração</small>
       </span>
     </a>
     <div class="demo-seal" role="status">Demonstração — pagamentos simulados</div>
@@ -38,7 +38,7 @@
 
   <main class="app">
     <!-- ===================== ESQUERDA · iPHONE ===================== -->
-    <section class="phone-stage" aria-label="Maquete ilustrativa de iPhone com a comanda na Apple Wallet">
+    <section class="phone-stage" aria-label="Maquete ilustrativa de iPhone com o cartão fixo na Apple Wallet">
       <div class="phone">
         <div class="phone-screen">
           <div class="phone-bg" aria-hidden="true"></div>
@@ -66,21 +66,21 @@
       </div>
       <div class="demo-controls" role="group" aria-label="Controles da demonstração">
         <div class="demo-controls-btns">
-          <button type="button" id="btnCriarComanda" class="demo-ctrl demo-ctrl-primary">Criar comanda</button>
           <button type="button" id="btnVerComprovante" class="demo-ctrl">Ver comprovante</button>
+          <button type="button" id="btnProximaVisita" class="demo-ctrl demo-ctrl-primary">Próxima visita</button>
           <button type="button" id="btnSimulacao" class="demo-ctrl demo-ctrl-sim">Ver simulação</button>
         </div>
-        <p class="demo-controls-label">Controles da demo · a Carteira só mostra a comanda; quem lança os pedidos é o garçom</p>
+        <p class="demo-controls-label">Controles da demo · cartão fixo · a Carteira só mostra o consumo; quem lança os pedidos é o garçom</p>
       </div>
-      <p class="phone-note">Ilustração — não é o app da Apple · dados só neste navegador</p>
+      <p class="phone-note">Ilustração — não é o app da Apple · sem pontos · NFC: fase futura, depende de aprovação da Apple e leitor certificado</p>
     </section>
 
-    <!-- ===================== DIREITA · GARÇOM ===================== -->
-    <section class="garcom" aria-label="Controle do garçom">
+    <!-- ===================== DIREITA · ATENDENTE / TOTEM / CAIXA ===================== -->
+    <section class="garcom" aria-label="Atendente, totem e caixa">
       <div class="garcom-head">
         <div class="garcom-title">
-          <p class="eyebrow">Controle do garçom</p>
-          <h1>Comanda ao vivo</h1>
+          <p class="eyebrow">Operação · Black Dog</p>
+          <h1>Comanda do cartão</h1>
         </div>
         <div class="garcom-acoes">
           <button type="button" id="btnFechamento" class="btn btn-ghost">Fechamento do dia</button>
@@ -88,74 +88,81 @@
         </div>
       </div>
 
-      <div class="garcom-grid">
-        <!-- Comanda ativa -->
-        <section class="panel comanda-panel" aria-labelledby="tituloComanda">
-          <div class="panel-head">
-            <div>
-              <p class="eyebrow">Comanda</p>
-              <h2 id="tituloComanda"><span id="comandaNumero">Nº 042</span></h2>
-            </div>
-            <span id="comandaStatus" class="badge badge-aberta">EM ABERTO</span>
-          </div>
-          <p class="comanda-cliente"><span id="comandaCliente">Visitante</span> <span class="dot">·</span> <span id="comandaData">22/12/2026</span></p>
+      <div class="tabs" role="tablist" aria-label="Abas de atendimento">
+        <button type="button" class="tab is-active" id="tabAtendente" role="tab" aria-selected="true" aria-controls="painelAtendente">Atendente</button>
+        <button type="button" class="tab" id="tabTotem" role="tab" aria-selected="false" aria-controls="painelTotem">Totem</button>
+        <button type="button" class="tab" id="tabCaixa" role="tab" aria-selected="false" aria-controls="painelCaixa">Caixa</button>
+      </div>
 
-          <div class="itens-wrap">
-            <div class="list-label"><span>Itens lançados</span><span id="itensContagem">0 itens</span></div>
-            <div id="listaItensComanda" class="lista-itens" aria-live="polite"></div>
-          </div>
-
-          <div class="total-row">
-            <span>Total da comanda</span>
-            <strong id="comandaTotal">R$ 0,00</strong>
-          </div>
-
-          <div id="pagamentoBox" class="pagamento-box">
-            <div class="pagamento-head">
-              <span class="eyebrow">Pagar no totem (simulado)</span>
-              <span class="mini-sim">Sem cobrança real</span>
+      <!-- ABA ATENDENTE -->
+      <div id="painelAtendente" class="tab-panel tab-panel-atendente" role="tabpanel" aria-labelledby="tabAtendente">
+        <div id="leitorAtendente" class="leitor-card"></div>
+        <div class="garcom-grid">
+          <section class="panel comanda-panel" aria-labelledby="tituloComanda">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Comanda desta noite</p>
+                <h2 id="tituloComanda"><span id="comandaNumero">Nº 001</span></h2>
+              </div>
+              <span id="comandaStatus" class="badge badge-aberta">EM ABERTO</span>
             </div>
-            <div class="pagamento-acoes">
-              <button type="button" id="btnPagarPix" class="btn btn-primary">Pix (simulado)</button>
-              <button type="button" id="btnPagarCartao" class="btn btn-ghost">Cartão (simulado)</button>
-            </div>
-            <p id="pagamentoAviso" class="hint">Pagamento simulado. Nenhum valor real será cobrado.</p>
-          </div>
-        </section>
+            <p class="comanda-cliente"><span id="comandaCliente">Cliente Demo</span> <span class="dot">·</span> <span id="comandaCartao">Cartão BD-0001</span> <span class="dot">·</span> <span id="comandaData">22/12/2026</span></p>
 
-        <!-- Cardápio -->
-        <section class="panel menu-panel" aria-labelledby="tituloCardapio">
-          <div class="panel-head panel-head-menu">
-            <div>
-              <p class="eyebrow">Cardápio real · Black Dog</p>
-              <h2 id="tituloCardapio">Escolha os itens</h2>
+            <div class="itens-wrap">
+              <div class="list-label"><span>Itens lançados pelo garçom</span><span id="itensContagem">0 itens</span></div>
+              <div id="listaItensComanda" class="lista-itens" aria-live="polite"></div>
             </div>
-            <span id="menuResumo" class="menu-resumo" aria-live="polite">Carregando cardápio…</span>
-          </div>
-          <div class="menu-filtros">
-            <label class="sr-only" for="filtroCategoria">Filtrar por categoria</label>
-            <select id="filtroCategoria" aria-label="Filtrar por categoria"></select>
-            <label class="sr-only" for="buscaMenu">Buscar item no cardápio</label>
-            <input id="buscaMenu" type="search" placeholder="Buscar por nome, categoria ou descrição…" autocomplete="off">
-          </div>
-          <div id="listaCardapio" class="lista-cardapio" aria-live="polite"></div>
-          <p class="menu-legenda">Preços em reais, iguais aos do cardápio oficial. Itens sem preço ficam desabilitados.</p>
-        </section>
+
+            <div class="total-row">
+              <span>Total da comanda</span>
+              <strong id="comandaTotal">R$ 0,00</strong>
+            </div>
+            <p id="comandaAviso" class="hint comanda-aviso">O pagamento é feito no Totem ou no Caixa (simulado). Nunca pague duas vezes.</p>
+          </section>
+
+          <section class="panel menu-panel" aria-labelledby="tituloCardapio">
+            <div class="panel-head panel-head-menu">
+              <div>
+                <p class="eyebrow">Cardápio real · Black Dog</p>
+                <h2 id="tituloCardapio">Lançar itens (garçom)</h2>
+              </div>
+              <span id="menuResumo" class="menu-resumo" aria-live="polite">Carregando cardápio…</span>
+            </div>
+            <div class="menu-filtros">
+              <label class="sr-only" for="filtroCategoria">Filtrar por categoria</label>
+              <select id="filtroCategoria" aria-label="Filtrar por categoria"></select>
+              <label class="sr-only" for="buscaMenu">Buscar item no cardápio</label>
+              <input id="buscaMenu" type="search" placeholder="Buscar por nome, categoria ou descrição…" autocomplete="off">
+            </div>
+            <div id="listaCardapio" class="lista-cardapio" aria-live="polite"></div>
+            <p class="menu-legenda">Preços em reais, iguais aos do cardápio oficial. Itens sem preço ficam desabilitados. Só o garçom lança pedidos.</p>
+          </section>
+        </div>
+      </div>
+
+      <!-- ABA TOTEM -->
+      <div id="painelTotem" class="tab-panel" role="tabpanel" aria-labelledby="tabTotem" hidden>
+        <div id="totemConteudo" class="operacao-card"></div>
+      </div>
+
+      <!-- ABA CAIXA -->
+      <div id="painelCaixa" class="tab-panel" role="tabpanel" aria-labelledby="tabCaixa" hidden>
+        <div id="caixaConteudo" class="operacao-card"></div>
       </div>
     </section>
   </main>
 
   <!-- ===================== TEMPLATES ===================== -->
   <template id="tplCard">
-    <article class="pass-apple" aria-label="Maquete ilustrativa de passe Apple Wallet storeCard">
+    <article class="pass-apple" aria-label="Maquete ilustrativa de passe Apple Wallet do cartão fixo">
       <div class="pa-top">
         <div class="pa-brand">
           <span class="logo-crop" aria-hidden="true"><svg viewBox="0 0 713 350"><use href="#dog-mark"/></svg></span>
           <span class="pa-brand-name">Black Dog</span>
         </div>
         <div class="pa-header-field">
-          <span class="pa-label">COMANDA</span>
-          <span class="pa-header-value" data-campo="numero">042</span>
+          <span class="pa-label">CARTÃO</span>
+          <span class="pa-header-value" data-campo="cartao">BD-0001</span>
         </div>
       </div>
       <div class="pa-strip">
@@ -168,9 +175,10 @@
       </div>
       <div class="pa-bottom">
         <div class="pa-fields">
-          <div><span class="pa-label">CLIENTE:</span><span class="pa-value" data-campo="cliente">Visitante</span></div>
+          <div><span class="pa-label">CLIENTE:</span><span class="pa-value" data-campo="cliente">Cliente Demo</span></div>
           <div><span class="pa-label">DATA:</span><span class="pa-value">22/12</span></div>
-          <div class="pa-field-wide">
+          <div><span class="pa-label">COMANDA:</span><span class="pa-value" data-campo="numero">Nº 001</span></div>
+          <div>
             <span class="pa-label">STATUS:</span>
             <span class="pa-value pa-status" data-campo="status">
               <svg class="pa-check" viewBox="0 0 20 20" aria-hidden="true" hidden><circle cx="10" cy="10" r="9" fill="#D8A960"/><path d="M6 10.4l2.6 2.6L14.2 7.3" fill="none" stroke="#0F0D0B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -179,12 +187,12 @@
           </div>
         </div>
         <div class="pa-qr">
-          <div class="qr-box"><canvas data-campo="qr" width="232" height="232" aria-label="QR ilustrativo da comanda"></canvas></div>
-          <span class="pa-qr-code" data-campo="codigo">BD-042</span>
+          <div class="qr-box"><canvas data-campo="qr" width="232" height="232" aria-label="QR ilustrativo do cartão"></canvas></div>
+          <span class="pa-qr-code" data-campo="codigo">BD-0001</span>
         </div>
       </div>
       <div class="pa-itens-wrap">
-        <span class="pa-label">ITENS</span>
+        <span class="pa-label" data-campo="itensLabel">ITENS DA COMANDA</span>
         <ul class="pa-itens" data-campo="itens"></ul>
       </div>
     </article>
@@ -195,7 +203,7 @@
       <div class="receipt-top">
         <span class="receipt-kicker">Black Dog English Pub · Comprovante</span>
         <h2 class="receipt-stamp">PAGO</h2>
-        <p class="receipt-sub">Pagamento simulado confirmado</p>
+        <p class="receipt-sub">Pagamento simulado confirmado · <span data-campo="cartaoRecibo">BD-0001</span></p>
       </div>
       <div class="live-clock-card">
         <span class="live-label"><span class="live-dot" aria-hidden="true"></span>Relógio ao vivo</span>
@@ -204,11 +212,15 @@
       </div>
       <dl class="receipt-grid">
         <div class="largo"><dt>Data do dia</dt><dd data-campo="data">terça-feira, 22 de dezembro de 2026</dd></div>
-        <div><dt>Comanda</dt><dd data-campo="numeroRecibo">Nº 042</dd></div>
-        <div><dt>Total</dt><dd data-campo="totalRecibo">R$ 87,00</dd></div>
+        <div><dt>Cartão fixo</dt><dd class="mono" data-campo="cartaoInfo">BD-0001</dd></div>
+        <div><dt>Cliente</dt><dd data-campo="clienteRecibo">Cliente Demo</dd></div>
+        <div><dt>Comanda</dt><dd data-campo="numeroRecibo">Nº 001</dd></div>
+        <div><dt>Total pago</dt><dd data-campo="totalRecibo">R$ 0,00</dd></div>
         <div class="largo"><dt>Código de verificação</dt><dd class="mono" data-campo="verificacao">BDV-XXXXXX</dd></div>
         <div><dt>Forma</dt><dd data-campo="forma">Pix (simulado)</dd></div>
+        <div><dt>Canal</dt><dd data-campo="canal">Totem</dd></div>
         <div><dt>Pago em</dt><dd data-campo="horaPagamento">--:--</dd></div>
+        <div><dt>Status</dt><dd>PAGO • sem pendências</dd></div>
       </dl>
       <p class="receipt-note">Pagamento apenas simulado. Confira o código e o relógio com o atendente na saída.</p>
     </section>
@@ -227,16 +239,16 @@
       <aside class="sim-painel">
         <div class="sim-painel-top">
           <div>
-            <p class="eyebrow">Simulação no iPhone</p>
-            <h2 id="simTitulo">A comanda na Carteira</h2>
+            <p class="eyebrow">Simulação · jornada do cartão</p>
+            <h2 id="simTitulo">A jornada do cartão</h2>
           </div>
           <button type="button" id="btnFecharSimulacao" class="sim-close" aria-label="Fechar simulação">×</button>
         </div>
         <div class="sim-selo" role="status">Demonstração — pagamentos simulados</div>
-        <p id="simContador" class="sim-contador">Cena 1 de 11</p>
+        <p id="simContador" class="sim-contador">Cena 1 de 16</p>
         <div class="sim-legenda-wrap">
-          <h3 id="simLegendaTitulo" class="sim-legenda-titulo">Cliente chega</h3>
-          <p id="simLegenda" class="sim-legenda">Ao chegar no pub, o iPhone sugere abrir a comanda 043 na Carteira; o cliente só consulta o consumo.</p>
+          <h3 id="simLegendaTitulo" class="sim-legenda-titulo">Cliente chega e lê o QR da entrada</h3>
+          <p id="simLegenda" class="sim-legenda">Ao chegar, o cliente lê o QR da entrada e cria uma única vez o cartão fixo BD-0001 (Cliente Demo).</p>
         </div>
         <div id="simProgresso" class="sim-progresso" role="group" aria-label="Ir para uma cena"></div>
         <div class="sim-controles">
@@ -244,7 +256,7 @@
           <button type="button" id="btnSimPlay" class="sim-btn sim-btn-primary">Reproduzir</button>
           <button type="button" id="btnSimAvancar" class="sim-btn">Avançar</button>
         </div>
-        <p class="sim-nota">Ilustração — não é o app da Apple. A Carteira é só carteira: quem lança os pedidos é o garçom. Nada aqui altera a comanda do modo livre.</p>
+        <p class="sim-nota">Ilustração — não é o app da Apple. A Carteira é só carteira: quem lança os pedidos é o garçom. NFC: fase futura, depende de aprovação da Apple e leitor certificado. Nada aqui altera o estado do modo livre.</p>
       </aside>
     </div>
   </div>
@@ -280,7 +292,7 @@
     <div class="modal-inner modal-inner-wide">
       <div class="modal-head">
         <div>
-          <p class="eyebrow">Caixa simulado</p>
+          <p class="eyebrow">Fechamento simulado</p>
           <h2 id="tituloFechamento">Fechamento do dia</h2>
           <p class="hint">22/12/2026 · dia do pub: 18h às 6h (corte às 06:00) · nenhum valor real processado</p>
         </div>

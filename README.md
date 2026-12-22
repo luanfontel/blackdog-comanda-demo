@@ -1,6 +1,6 @@
 # Black Dog English Pub — Demonstração estática
 
-Site 100% estático (HTML, CSS e JS puros, sem backend) para demonstrar a comanda digital: iPhone com o cartão na Apple Wallet à esquerda e o controle do garçom à direita. **Todos os pagamentos são simulados.**
+Site 100% estático (HTML, CSS e JS puros, sem backend) para demonstrar o cartão fixo do cliente: iPhone com o cartão na Apple Wallet à esquerda e as abas **Atendente**, **Totem** e **Caixa** à direita. **Todos os pagamentos são simulados.**
 
 > **Demonstração — pagamentos simulados.** Não há cobrança real, login, banco de dados, autenticação ou coleta de dados pessoais. A página tem `meta robots noindex` e não deve ser publicada sem revisão.
 
@@ -16,12 +16,13 @@ Abrir o `index.html` diretamente pelo sistema de arquivos não carrega o `menu.j
 
 ## O que a demo faz
 
-- **Celular (maquete ilustrativa)**: tela sem botões; mostra apenas o cartão Apple Wallet `storeCard` (número, total, itens e status `EM ABERTO`/`PAGO`), o comprovante quando aberto e as notificações. A Carteira é só carteira: não faz pedidos.
-- **Controles da demonstração (fora do iPhone desenhado)**: **Criar comanda** (nome fictício, sem telefone), **Ver comprovante** / **Voltar ao cartão** (após pagar, com relógio em movimento) e **Ver simulação**.
-- **Simulação guiada no iPhone**: onze cenas com roteiro fixo usando nomes e preços exatos do cardápio — cliente chega, adiciona o passe à Carteira, o garçom lança **1× BD Frango (R$ 34,00)** e **4× Caipirinha (R$ 22,00 cada)** com notificações (as cenas de lançamento deixam claro que quem lança os pedidos é o garçom), cliente confere o consumo, **CHECKOUT** no totem (QR lido, itens, quantidades, subtotais e total de **R$ 122,00**, Pix escolhido, QR Pix ilustrativo e falso, processando, aprovado), notificação **“Pagamento confirmado — comanda paga, está tudo certo”** na tela bloqueada, cartão **PAGO** na Wallet com data, hora, total e código de verificação e, por fim, atendente confere na saída. Sem couvert ou taxas inventadas. Tem **Voltar**, **Reproduzir/Pausar**, **Avançar**, indicador de cenas e legenda curta; no celular (`≤480px`) ocupa a tela inteira. A simulação é só ilustração — não é o app da Apple e não lê nem altera a comanda do modo livre.
-- **Notificações no modo livre**: cada lançamento, cancelamento ou pagamento mostra um banner desenhado no iPhone com o total animado.
-- **Controle do garçom**: comanda ativa com itens, cancelamento com motivo (o item fica no histórico), pagamento simulado no totem por **Pix** ou **Cartão**, cardápio real por categoria com busca (itens sem preço desabilitados), **Fechamento do dia** simulado e **Reiniciar demonstração**.
-- Estado em memória e `localStorage` (`blackdog-demo-state-v1`); **Reiniciar demonstração** volta à comanda 042 de exemplo.
+- **Cartão fixo do cliente (maquete ilustrativa no iPhone)**: passe Apple Wallet `storeCard` com número permanente **BD-0001** e nome fictício **Cliente Demo**. É criado uma vez lendo o QR da entrada (simulado) e reutilizado em todas as noites; cada noite abre uma nova comanda no mesmo cartão, com uma única comanda aberta por vez. A tela do iPhone não tem botões: mostra apenas o cartão, o comprovante quando aberto e as notificações. Sem pontos e sem pedidos pelo celular.
+- **Abas (fora do iPhone)**: **Atendente** (lê o QR do cartão, mostra o nome para conferir, confirma e lança itens pelo cardápio real; cancelamento com motivo), **Totem** (lê o QR, mostra a conta e paga com Pix ou cartão de crédito simulado, sem coletar dados, com baixa automática) e **Caixa** (lê o QR, mostra a conta e recebe em dinheiro, cartão ou Pix simulado, com baixa). Uma comanda paga nunca é cobrada duas vezes.
+- **Pós-baixa e próxima visita**: depois da baixa o cartão mostra **PAGO** e **sem pendências (zerado, R$ 0,00)**, pronto para a próxima visita; o controle **Próxima visita** reutiliza o mesmo cartão BD-0001 e abre uma nova comanda nele. **Ver comprovante** / **Voltar ao cartão** mostra o comprovante PAGO com relógio em movimento.
+- **Simulação guiada no iPhone**: dezesseis cenas com roteiro fixo usando nomes e preços exatos do cardápio — QR da entrada cria o cartão fixo, atendente lê o QR do cartão e confere o nome, garçom lança **1× BD Frango (R$ 34,00)** e **4× Caipirinha (R$ 22,00 cada)** com notificações, cliente confere o consumo, **Totem** (conta, Pix ou crédito simulado, QR Pix ilustrativo e falso, processando, aprovado, baixa automática), cartão PAGO e zerado, **próxima visita no mesmo cartão** com nova comanda, e a **alternativa de pagar no Caixa** (dinheiro, cartão ou Pix simulado) com nova baixa e cartão zerado. Tem **Voltar**, **Reproduzir/Pausar**, **Avançar**, indicador de cenas e legenda curta; no celular (`≤480px`) ocupa a tela inteira. A simulação é só ilustração — não é o app da Apple e não lê nem altera o estado do modo livre.
+- **Notificações no modo livre**: cada lançamento do garçom, cancelamento ou pagamento mostra um banner desenhado no iPhone com o total animado.
+- **Fechamento do dia (simulado)**: separa **Totem** e **Caixa**, com totais e formas de pagamento de cada canal, comandas pagas, em aberto e cancelamentos. **Reiniciar demonstração** volta ao estado inicial com o cartão BD-0001 e a comanda 001 de exemplo (R$ 87,00). Estado antigo no `localStorage` é ignorado sem quebrar a página.
+- **NFC**: fase futura, depende de aprovação da Apple e leitor certificado. Nada de NFC é simulado como disponível.
 
 ## Arquivos e recursos
 
