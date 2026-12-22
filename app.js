@@ -17,6 +17,12 @@
   var visaoCelular = 'card';
   var linhaCancelandoId = null;
   var toastTimer = null;
+  var bannerTimer = null;
+  var bannerAnimId = null;
+  var simCenaAtual = 0;
+  var simTocando = false;
+  var simTimer = null;
+  var prefereMenosMovimento = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function $(seletor, raiz) { return (raiz || document).querySelector(seletor); }
 
@@ -172,6 +178,67 @@
   }
 
   // ---------------------------------------------------------------------
+  // Banner de notificação no iPhone (modo livre) + animação do total
+  // ---------------------------------------------------------------------
+  function animarTotalBanner(de, para) {
+    var alvo = $('#phoneBanner [data-banner="total"]');
+    if (!alvo) return;
+    if (bannerAnimId) {
+      window.cancelAnimationFrame(bannerAnimId);
+      bannerAnimId = null;
+    }
+    if (prefereMenosMovimento) {
+      alvo.textContent = reais(para);
+      return;
+    }
+    var duracao = 540;
+    var inicio = null;
+    function passo(ts) {
+      if (!inicio) inicio = ts;
+      var p = Math.min(1, (ts - inicio) / duracao);
+      var eased = 1 - Math.pow(1 - p, 3);
+      alvo.textContent = reais(Math.round(de + (para - de) * eased));
+      if (p < 1) {
+        bannerAnimId = window.requestAnimationFrame(passo);
+      } else {
+        alvo.textContent = reais(para);
+        bannerAnimId = null;
+      }
+    }
+    bannerAnimId = window.requestAnimationFrame(passo);
+  }
+
+  function esconderBannerCelular() {
+    var banner = $('#phoneBanner');
+    if (bannerTimer) { window.clearTimeout(bannerTimer); bannerTimer = null; }
+    if (bannerAnimId) { window.cancelAnimationFrame(bannerAnimId); bannerAnimId = null; }
+    if (!banner) return;
+    banner.hidden = true;
+    banner.classList.remove('banner-anim');
+  }
+
+  function mostrarBannerCelular(titulo, texto, rotuloTotal, totalDe, totalPara) {
+    var banner = $('#phoneBanner');
+    if (!banner) return;
+    $('[data-banner="titulo"]', banner).textContent = titulo;
+    $('[data-banner="texto"]', banner).textContent = texto;
+    $('[data-banner="rotulo"]', banner).textContent = rotuloTotal;
+    var totalEl = $('[data-banner="total"]', banner);
+    if (prefereMenosMovimento) totalEl.textContent = reais(totalPara);
+    banner.hidden = false;
+    banner.classList.remove('banner-anim');
+    void banner.offsetWidth;
+    if (!prefereMenosMovimento) banner.classList.add('banner-anim');
+    animarTotalBanner(totalDe, totalPara);
+    if (bannerTimer) window.clearTimeout(bannerTimer);
+    bannerTimer = window.setTimeout(function () {
+      banner.hidden = true;
+      banner.classList.remove('banner-anim');
+      bannerTimer = null;
+    }, 3600);
+  }
+
+  // ---------------------------------------------------------------------
   // Cardápio (menu.json local) + filtros
   // ---------------------------------------------------------------------
   async function carregarMenu() {
@@ -309,6 +376,7 @@
       return;
     }
     if (!item || item.ativo === false || item.preco_centavos === null || item.preco_centavos === undefined) return;
+    var totalAntes = totalComanda(comanda);
     var preco = Number(item.preco_centavos);
     var existente = comanda.itens.find(function (linha) {
       return !linha.cancelado && linha.itemId === item.id && linha.precoCentavos === preco;
@@ -330,6 +398,13 @@
     salvarEstado();
     renderTudo();
     mostrarToast(item.nome + ' lançado na comanda ' + pad3(comanda.numero));
+    mostrarBannerCelular(
+      'Comanda ' + pad3(comanda.numero) + ' atualizada',
+      item.nome + ' lançado',
+      'Novo total',
+      totalAntes,
+      totalComanda(comanda)
+    );
   }
 
   function abrirCancelar(linhaId) {
@@ -387,6 +462,7 @@
     }
     var item = comanda.itens.find(function (l) { return l.linhaId === linhaCancelandoId && !l.cancelado; });
     if (!item) { fecharCancelar(); return; }
+    var totalAntes = totalComanda(comanda);
     item.cancelado = true;
     item.motivoCancelamento = motivo;
     item.canceladoEm = horaAtual();
@@ -394,6 +470,13 @@
     fecharCancelar();
     renderTudo();
     mostrarToast('Item cancelado: ' + item.nome);
+    mostrarBannerCelular(
+      'Item cancelado',
+      item.nome + ' saiu do total',
+      'Novo total',
+      totalAntes,
+      totalComanda(comanda)
+    );
   }
 
   function pagar(metodo) {
@@ -414,6 +497,13 @@
     salvarEstado();
     renderTudo();
     mostrarToast('Pagamento simulado aprovado: ' + METODOS[metodo] + ' • ' + reais(total));
+    mostrarBannerCelular(
+      'Pagamento simulado aprovado',
+      METODOS[metodo] + ' • comprovante liberado',
+      'Total pago',
+      0,
+      total
+    );
   }
 
   function criarNovaComanda() {
@@ -435,6 +525,7 @@
     estado.ativaId = nova.id;
     estado.proximoNumero = numero + 1;
     visaoCelular = 'card';
+    esconderBannerCelular();
     salvarEstado();
     renderTudo();
     mostrarToast('Comanda ' + pad3(numero) + ' criada para ' + nova.cliente + ' (nome fictício, sem telefone)');
@@ -452,6 +543,7 @@
     estado = estadoInicial();
     visaoCelular = 'card';
     linhaCancelandoId = null;
+    esconderBannerCelular();
     fecharCancelar();
     fecharFechamento();
     var busca = $('#buscaMenu');
@@ -523,35 +615,37 @@
     }
   }
 
-  function renderCartao(alvo, comanda) {
+  function criarCartaoElemento(comanda) {
     var template = $('#tplCard');
-    if (!template) return;
+    if (!template) return null;
     var fragmento = template.content.cloneNode(true);
+    var raiz = fragmento.firstElementChild;
+    if (!raiz) return null;
     var total = totalComanda(comanda);
     var paga = comanda.status === 'paga';
     var numero = pad3(comanda.numero);
     var codigo = 'BD-' + numero;
 
-    $('[data-campo="numero"]', fragmento).textContent = numero;
-    $('[data-campo="total"]', fragmento).textContent = reais(total);
-    $('[data-campo="cliente"]', fragmento).textContent = comanda.cliente;
-    $('[data-campo="statusTexto"]', fragmento).textContent = paga ? 'PAGO' : 'EM ABERTO';
-    $('[data-campo="codigo"]', fragmento).textContent = codigo;
-    var status = $('[data-campo="status"]', fragmento);
+    $('[data-campo="numero"]', raiz).textContent = numero;
+    $('[data-campo="total"]', raiz).textContent = reais(total);
+    $('[data-campo="cliente"]', raiz).textContent = comanda.cliente;
+    $('[data-campo="statusTexto"]', raiz).textContent = paga ? 'PAGO' : 'EM ABERTO';
+    $('[data-campo="codigo"]', raiz).textContent = codigo;
+    var status = $('[data-campo="status"]', raiz);
     status.classList.toggle('is-paid', paga);
-    var check = $('.pa-check', fragmento);
+    var check = $('.pa-check', raiz);
     if (check) {
       if (paga) check.removeAttribute('hidden');
       else check.setAttribute('hidden', '');
     }
 
-    var canvas = $('[data-campo="qr"]', fragmento);
+    var canvas = $('[data-campo="qr"]', raiz);
     desenharQrIlustrativo(canvas, codigo);
 
     var ativos = comanda.itens.filter(function (item) { return !item.cancelado; });
-    var lista = $('[data-campo="itens"]', fragmento);
+    var lista = $('[data-campo="itens"]', raiz);
     if (!ativos.length) {
-      var wrap = $('.pa-itens-wrap', fragmento);
+      var wrap = $('.pa-itens-wrap', raiz);
       if (lista) lista.remove();
       if (wrap) wrap.append(elem('p', 'pa-itens-vazio', 'Nenhum item lançado'));
     } else if (lista) {
@@ -563,9 +657,13 @@
         lista.append(li);
       });
     }
-    var root = $('.pass-apple', fragmento);
-    if (root) root.setAttribute('aria-label', 'Maquete ilustrativa de passe Apple Wallet storeCard da comanda ' + numero + ', ' + (paga ? 'pago' : 'em aberto') + ', total ' + reais(total));
-    alvo.append(fragmento);
+    raiz.setAttribute('aria-label', 'Maquete ilustrativa de passe Apple Wallet storeCard da comanda ' + numero + ', ' + (paga ? 'pago' : 'em aberto') + ', total ' + reais(total));
+    return raiz;
+  }
+
+  function renderCartao(alvo, comanda) {
+    var cartao = criarCartaoElemento(comanda);
+    if (cartao) alvo.append(cartao);
   }
 
   function renderRecibo(alvo, comanda) {
@@ -831,6 +929,312 @@
   }
 
   // ---------------------------------------------------------------------
+  // Simulação em cenas (não lê nem altera o estado do modo livre)
+  // ---------------------------------------------------------------------
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function criarIconeDog() {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 713 350');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', '#dog-mark');
+    svg.append(use);
+    return svg;
+  }
+
+  function simItens() {
+    return [
+      { linhaId: 'sim-1', itemId: 'bd-pulled-pork', nome: 'BD Pulled Pork', precoCentavos: 3600, quantidade: 1, cancelado: false },
+      { linhaId: 'sim-2', itemId: 'batata-rustica', nome: 'Batata Rústica', precoCentavos: 2400, quantidade: 1, cancelado: false }
+    ];
+  }
+
+  function simComanda(itens, paga) {
+    var comanda = {
+      numero: 43,
+      cliente: 'Visitante 043',
+      status: paga ? 'paga' : 'aberta',
+      itens: itens ? simItens() : [],
+      pagamento: null
+    };
+    if (paga) {
+      comanda.pagamento = {
+        metodo: 'pix_simulado',
+        metodoLabel: 'Pix (simulado)',
+        verificacao: 'BDV-7K3M2Q',
+        hora: '18:52',
+        simulado: true
+      };
+    }
+    return comanda;
+  }
+
+  function criarStatusSim(hora) {
+    var status = elem('div', 'sim-status');
+    status.append(elem('span', null, hora), elem('span', null, '5G ▮▮▮'));
+    return status;
+  }
+
+  function criarAppRowSim(quando) {
+    var row = elem('div', 'sim-app-row');
+    var icon = elem('span', 'sim-app-icon');
+    icon.append(criarIconeDog());
+    row.append(icon, elem('span', null, 'Carteira'), elem('span', 'sim-when', quando));
+    return row;
+  }
+
+  function renderSimPerto(alvo) {
+    var lock = elem('div', 'sim-lock');
+    lock.append(criarStatusSim('18:42'));
+    lock.append(elem('div', 'sim-lock-date', 'terça-feira, 22 de dezembro'));
+    lock.append(elem('div', 'sim-lock-time', '18:42'));
+    var sugestao = elem('div', 'sim-lock-suggestion');
+    sugestao.append(criarAppRowSim('agora'));
+    sugestao.append(elem('strong', null, 'Você está perto do Black Dog'));
+    sugestao.append(elem('p', null, 'Toque para abrir a comanda 043 na Carteira e ver o consumo.'));
+    lock.append(sugestao);
+    alvo.append(lock);
+  }
+
+  function renderSimAdicionar(alvo) {
+    var lock = elem('div', 'sim-lock');
+    lock.append(criarStatusSim('18:43'));
+    var sheet = elem('div', 'sim-sheet');
+    sheet.append(elem('div', 'sim-grabber'));
+    sheet.append(elem('h3', null, 'Adicionar à Carteira'));
+    sheet.append(elem('p', 'sim-sheet-sub', 'Black Dog English Pub · passe da comanda'));
+    var preview = elem('div', 'sim-sheet-preview');
+    var icon = elem('span', 'sim-app-icon');
+    icon.append(criarIconeDog());
+    var info = elem('div', 'sim-sheet-preview-info');
+    info.append(elem('strong', null, 'Black Dog · Comanda 043'), elem('span', null, 'Passe ilustrativo da comanda'), elem('b', null, 'R$ 0,00'));
+    preview.append(icon, info);
+    sheet.append(preview);
+    sheet.append(elem('div', 'sim-sheet-add', 'Adicionar à Carteira'));
+    sheet.append(elem('p', 'sim-sheet-note', 'Ilustração — não é o app da Apple. Nada é adicionado de verdade.'));
+    lock.append(sheet);
+    alvo.append(lock);
+  }
+
+  function criarSimRecibo(comanda) {
+    var pagamento = comanda.pagamento || {};
+    var recibo = elem('div', 'sim-recibo');
+    var topo = elem('div', 'sim-recibo-top');
+    topo.append(elem('span', null, 'Black Dog English Pub · Comprovante'), elem('strong', null, 'PAGO'));
+    recibo.append(topo);
+    var info = elem('div', 'sim-recibo-info');
+    info.append(
+      elem('span', null, 'Comanda Nº ' + pad3(comanda.numero)),
+      elem('span', null, 'Total ' + reais(totalComanda(comanda))),
+      elem('span', 'mono', 'Código ' + (pagamento.verificacao || '—'))
+    );
+    recibo.append(info);
+    var relogio = elem('div', 'sim-recibo-clock');
+    var hora = elem('strong', null, horaComSegundos());
+    hora.setAttribute('data-campo', 'simRelogio');
+    relogio.append(elem('span', null, 'Relógio ao vivo'), hora);
+    recibo.append(relogio);
+    recibo.append(elem('p', 'sim-recibo-nota', 'Mostre na saída. Pagamento simulado — nenhuma cobrança real.'));
+    return recibo;
+  }
+
+  function renderSimCarteira(alvo, comanda, mostrarRecibo) {
+    var wrap = elem('div', 'sim-wallet');
+    var head = elem('div', 'sim-wallet-head');
+    head.append(elem('span', null, 'Carteira'), elem('span', null, '•••'));
+    wrap.append(head);
+    var cartao = criarCartaoElemento(comanda);
+    if (cartao) wrap.append(cartao);
+    if (mostrarRecibo) wrap.append(criarSimRecibo(comanda));
+    alvo.append(wrap);
+  }
+
+  function renderSimCartaoNovo(alvo) {
+    renderSimCarteira(alvo, simComanda(false, false), false);
+  }
+
+  function renderSimCartaoAtualizado(alvo) {
+    renderSimCarteira(alvo, simComanda(true, false), false);
+  }
+
+  function renderSimPago(alvo) {
+    renderSimCarteira(alvo, simComanda(true, true), true);
+  }
+
+  function renderSimNotificacao(alvo) {
+    var lock = elem('div', 'sim-lock');
+    lock.append(criarStatusSim('18:47'));
+    lock.append(elem('div', 'sim-lock-date', 'terça-feira, 22 de dezembro'));
+    lock.append(elem('div', 'sim-lock-time', '18:47'));
+    var notificacao = elem('div', 'sim-notificacao nova');
+    notificacao.append(criarAppRowSim('agora'));
+    notificacao.append(elem('strong', null, 'Comanda 043 atualizada'));
+    notificacao.append(elem('p', null, 'Novo total: R$ 60,00'));
+    notificacao.append(elem('small', null, 'BD Pulled Pork + Batata Rústica'));
+    lock.append(notificacao);
+    alvo.append(lock);
+  }
+
+  function renderSimTotem(alvo) {
+    var head = elem('div', 'sim-totem-head');
+    var titulo = elem('div');
+    titulo.append(elem('p', 'eyebrow', 'Totem · Black Dog'), elem('h3', null, 'Pagamento simulado'));
+    head.append(titulo, elem('span', 'sim-totem-badge', 'Modo demonstração'));
+    var card = elem('div', 'sim-totem-card');
+    var scan = elem('div', 'sim-scan');
+    var canvas = document.createElement('canvas');
+    canvas.width = 232;
+    canvas.height = 232;
+    canvas.setAttribute('aria-label', 'QR ilustrativo da comanda 043');
+    desenharQrIlustrativo(canvas, 'BD-043');
+    var linha = elem('div', 'sim-scan-line');
+    linha.setAttribute('aria-hidden', 'true');
+    scan.append(canvas, linha, elem('span', 'sim-scan-ok', 'QR lido'));
+    card.append(scan);
+    var info = elem('div', 'sim-totem-info');
+    var row1 = elem('div', 'sim-totem-row');
+    row1.append(elem('span', null, 'Comanda'), elem('strong', null, 'Nº 043 • BD-043'));
+    var row2 = elem('div', 'sim-totem-row');
+    row2.append(elem('span', null, 'Forma'), elem('strong', null, 'Pix (simulado)'));
+    var total = elem('div', 'sim-totem-total');
+    total.append(elem('span', null, 'Total'), elem('strong', null, 'R$ 60,00'));
+    var ok = elem('div', 'sim-totem-ok');
+    ok.append(elem('strong', null, 'Pagamento simulado aprovado'), elem('span', null, 'Nenhuma cobrança real. Comprovante liberado no celular.'));
+    info.append(row1, row2, total, ok);
+    card.append(info);
+    alvo.append(head, card, elem('p', 'sim-totem-mini', 'O QR da comanda foi lido e o Pix foi apenas simulado.'));
+  }
+
+  var SIM_CENAS = [
+    { id: 'perto', classe: 'sim-scene-lock', titulo: 'Perto do pub', legenda: 'O iPhone sugere abrir a comanda na Carteira.', render: renderSimPerto },
+    { id: 'sheet', classe: 'sim-scene-sheet', titulo: 'Adicionar à Carteira', legenda: 'Um toque e o passe entra na Carteira.', render: renderSimAdicionar },
+    { id: 'novo', classe: 'sim-scene-wallet', titulo: 'Cartão novo', legenda: 'A comanda 043 abre com R$ 0,00, sem saldo de pontos.', render: renderSimCartaoNovo },
+    { id: 'notificacao', classe: 'sim-scene-lock', titulo: 'Garçom lança', legenda: 'Chega a notificação: novo total de R$ 60,00.', render: renderSimNotificacao },
+    { id: 'atualizado', classe: 'sim-scene-wallet', titulo: 'Cartão atualizado', legenda: 'BD Pulled Pork e Batata Rústica já aparecem no cartão.', render: renderSimCartaoAtualizado },
+    { id: 'totem', classe: 'sim-scene-totem', titulo: 'Totem', legenda: 'QR lido e Pix simulado aprovado; nada é cobrado.', render: renderSimTotem },
+    { id: 'pago', classe: 'sim-scene-wallet', titulo: 'PAGO na saída', legenda: 'Cartão PAGO e comprovante com relógio vivo para mostrar na saída.', render: renderSimPago }
+  ];
+
+  function construirProgressoSim() {
+    var wrap = $('#simProgresso');
+    if (!wrap) return;
+    wrap.replaceChildren();
+    SIM_CENAS.forEach(function (cena, indice) {
+      var dot = botao('', 'sim-dot');
+      dot.setAttribute('aria-label', 'Ir para cena ' + (indice + 1) + ': ' + cena.titulo);
+      dot.addEventListener('click', function () {
+        if (simTocando) pausarSimulacao();
+        irParaCenaSim(indice);
+      });
+      wrap.append(dot);
+    });
+  }
+
+  function atualizarControlesSim() {
+    var total = SIM_CENAS.length;
+    var dots = document.querySelectorAll('#simProgresso .sim-dot');
+    dots.forEach(function (dot, indice) {
+      if (indice === simCenaAtual) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+    var contador = $('#simContador');
+    if (contador) contador.textContent = 'Cena ' + (simCenaAtual + 1) + ' de ' + total;
+    var voltar = $('#btnSimVoltar');
+    if (voltar) voltar.disabled = simCenaAtual === 0;
+    var avancar = $('#btnSimAvancar');
+    if (avancar) avancar.disabled = simCenaAtual === total - 1;
+    var play = $('#btnSimPlay');
+    if (play) play.textContent = simTocando ? 'Pausar' : 'Reproduzir';
+  }
+
+  function irParaCenaSim(indice) {
+    if (!SIM_CENAS.length) return;
+    simCenaAtual = Math.max(0, Math.min(SIM_CENAS.length - 1, indice));
+    var cena = SIM_CENAS[simCenaAtual];
+    var alvo = $('#simCena');
+    if (!alvo) return;
+    alvo.className = 'sim-scene ' + (cena.classe || '');
+    alvo.replaceChildren();
+    cena.render(alvo);
+    var titulo = $('#simLegendaTitulo');
+    if (titulo) titulo.textContent = cena.titulo;
+    var legenda = $('#simLegenda');
+    if (legenda) legenda.textContent = cena.legenda;
+    atualizarControlesSim();
+    tickRelogios();
+  }
+
+  function agendarSimProximo() {
+    if (simTimer) { window.clearTimeout(simTimer); simTimer = null; }
+    if (!simTocando) return;
+    simTimer = window.setTimeout(function () {
+      simTimer = null;
+      if (!simTocando) return;
+      if (simCenaAtual >= SIM_CENAS.length - 1) {
+        pausarSimulacao();
+        return;
+      }
+      irParaCenaSim(simCenaAtual + 1);
+      if (simTocando) agendarSimProximo();
+    }, 3600);
+  }
+
+  function pausarSimulacao() {
+    simTocando = false;
+    if (simTimer) { window.clearTimeout(simTimer); simTimer = null; }
+    atualizarControlesSim();
+  }
+
+  function alternarReproducaoSim() {
+    if (simTocando) {
+      pausarSimulacao();
+      return;
+    }
+    if (simCenaAtual >= SIM_CENAS.length - 1) irParaCenaSim(0);
+    simTocando = true;
+    atualizarControlesSim();
+    agendarSimProximo();
+  }
+
+  function avancarSim() {
+    if (simCenaAtual >= SIM_CENAS.length - 1) return;
+    if (simTocando) pausarSimulacao();
+    irParaCenaSim(simCenaAtual + 1);
+  }
+
+  function voltarSim() {
+    if (simCenaAtual <= 0) return;
+    if (simTocando) pausarSimulacao();
+    irParaCenaSim(simCenaAtual - 1);
+  }
+
+  function abrirSimulacao() {
+    var overlay = $('#simulacao');
+    if (!overlay) return;
+    esconderBannerCelular();
+    pausarSimulacao();
+    simCenaAtual = 0;
+    simTocando = false;
+    construirProgressoSim();
+    overlay.hidden = false;
+    document.body.classList.add('sim-aberta');
+    irParaCenaSim(0);
+    var fechar = $('#btnFecharSimulacao');
+    if (fechar) fechar.focus();
+  }
+
+  function fecharSimulacao() {
+    pausarSimulacao();
+    var overlay = $('#simulacao');
+    if (overlay) overlay.hidden = true;
+    document.body.classList.remove('sim-aberta');
+    // Não altera estado, visão do celular nem localStorage do modo livre.
+    var botaoSim = $('#btnSimulacao');
+    if (botaoSim) botaoSim.focus();
+  }
+
+  // ---------------------------------------------------------------------
   // Relógios e render geral
   // ---------------------------------------------------------------------
   function tickRelogios() {
@@ -838,7 +1242,7 @@
     var completo = horaComSegundos();
     var relogioCelular = $('#phoneClock');
     if (relogioCelular) relogioCelular.textContent = curto;
-    document.querySelectorAll('[data-campo="relogio"]').forEach(function (el) { el.textContent = completo; });
+    document.querySelectorAll('[data-campo="relogio"], [data-campo="simRelogio"]').forEach(function (el) { el.textContent = completo; });
   }
 
   function renderTudo() {
@@ -885,6 +1289,32 @@
     if (modalFechamento) {
       modalFechamento.addEventListener('click', function (evento) { if (evento.target === modalFechamento) fecharFechamento(); });
     }
+
+    var btnSimulacao = $('#btnSimulacao');
+    if (btnSimulacao) btnSimulacao.addEventListener('click', abrirSimulacao);
+    var btnFecharSimulacao = $('#btnFecharSimulacao');
+    if (btnFecharSimulacao) btnFecharSimulacao.addEventListener('click', fecharSimulacao);
+    var btnSimVoltar = $('#btnSimVoltar');
+    if (btnSimVoltar) btnSimVoltar.addEventListener('click', voltarSim);
+    var btnSimAvancar = $('#btnSimAvancar');
+    if (btnSimAvancar) btnSimAvancar.addEventListener('click', avancarSim);
+    var btnSimPlay = $('#btnSimPlay');
+    if (btnSimPlay) btnSimPlay.addEventListener('click', alternarReproducaoSim);
+
+    document.addEventListener('keydown', function (evento) {
+      var overlay = $('#simulacao');
+      if (!overlay || overlay.hidden) return;
+      if (evento.key === 'Escape') {
+        evento.preventDefault();
+        fecharSimulacao();
+      } else if (evento.key === 'ArrowRight') {
+        evento.preventDefault();
+        avancarSim();
+      } else if (evento.key === 'ArrowLeft') {
+        evento.preventDefault();
+        voltarSim();
+      }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

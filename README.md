@@ -16,7 +16,9 @@ Abrir o `index.html` diretamente pelo sistema de arquivos não carrega o `menu.j
 
 ## O que a demo faz
 
-- **Celular (maquete ilustrativa)**: cartão Apple Wallet `storeCard` que atualiza ao vivo com número, total, itens e status `EM ABERTO`/`PAGO`; botões **Criar comanda** (nome fictício, sem telefone) e **Ver comprovante** (após pagar, com relógio em movimento).
+- **Celular (maquete ilustrativa)**: cartão Apple Wallet `storeCard` que atualiza ao vivo com número, total, itens e status `EM ABERTO`/`PAGO`; botões **Criar comanda** (nome fictício, sem telefone), **Ver comprovante** (após pagar, com relógio em movimento) e **Ver simulação**.
+- **Simulação guiada no iPhone**: sete cenas em sequência (tela bloqueada perto do pub, folha **Adicionar à Carteira**, cartão novo com R$ 0,00, notificação do garçom com novo total, cartão atualizado, totem com QR lido e Pix simulado, cartão **PAGO** com comprovante para a saída). Tem **Voltar**, **Reproduzir/Pausar**, **Avançar**, indicador de cenas e legenda curta; no celular (`≤480px`) ocupa a tela inteira. A simulação é só ilustração — não é o app da Apple e não lê nem altera a comanda do modo livre.
+- **Notificações no modo livre**: cada lançamento, cancelamento ou pagamento mostra um banner desenhado no iPhone com o total animado.
 - **Controle do garçom**: comanda ativa com itens, cancelamento com motivo (o item fica no histórico), pagamento simulado no totem por **Pix** ou **Cartão**, cardápio real por categoria com busca (itens sem preço desabilitados), **Fechamento do dia** simulado e **Reiniciar demonstração**.
 - Estado em memória e `localStorage` (`blackdog-demo-state-v1`); **Reiniciar demonstração** volta à comanda 042 de exemplo.
 

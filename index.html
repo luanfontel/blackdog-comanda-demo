@@ -52,13 +52,24 @@
             <span class="wallet-dots" aria-hidden="true">•••</span>
           </div>
           <div id="phoneContent" class="phone-content"></div>
+          <div id="phoneBanner" class="phone-banner" hidden role="status" aria-live="polite">
+            <div class="phone-banner-top">
+              <span class="phone-banner-icon" aria-hidden="true"><svg viewBox="0 0 713 350"><use href="#dog-mark"/></svg></span>
+              <span>Carteira</span>
+              <span class="phone-banner-when">agora</span>
+            </div>
+            <strong data-banner="titulo">Comanda atualizada</strong>
+            <p data-banner="texto">Novo lançamento na comanda.</p>
+            <div class="phone-banner-total"><span data-banner="rotulo">Novo total</span><strong data-banner="total">R$ 0,00</strong></div>
+          </div>
           <div class="phone-actions">
             <button type="button" id="btnCriarComanda" class="phone-btn phone-btn-primary">Criar comanda</button>
             <button type="button" id="btnVerComprovante" class="phone-btn">Ver comprovante</button>
+            <button type="button" id="btnSimulacao" class="phone-btn phone-btn-sim">Ver simulação</button>
           </div>
         </div>
       </div>
-      <p class="phone-note">Maquete ilustrativa · Apple Wallet storeCard · nenhum dado sai deste navegador</p>
+      <p class="phone-note">Ilustração — não é o app da Apple · dados só neste navegador</p>
     </section>
 
     <!-- ===================== DIREITA · GARÇOM ===================== -->
@@ -200,6 +211,41 @@
       <button type="button" class="btn btn-primary btn-block receipt-voltar" data-campo="voltar">Voltar à comanda</button>
     </section>
   </template>
+
+  <!-- ===================== SIMULAÇÃO NO iPhone ===================== -->
+  <div id="simulacao" class="sim-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="simTitulo" aria-describedby="simLegenda">
+    <div class="sim-shell">
+      <div class="sim-stage">
+        <div class="sim-phone" aria-label="Maquete ilustrativa de iPhone do cliente">
+          <div class="sim-phone-screen">
+            <div id="simCena" class="sim-scene"></div>
+          </div>
+        </div>
+      </div>
+      <aside class="sim-painel">
+        <div class="sim-painel-top">
+          <div>
+            <p class="eyebrow">Simulação no iPhone</p>
+            <h2 id="simTitulo">A comanda na Carteira</h2>
+          </div>
+          <button type="button" id="btnFecharSimulacao" class="sim-close" aria-label="Fechar simulação">×</button>
+        </div>
+        <div class="sim-selo" role="status">Demonstração — pagamentos simulados</div>
+        <p id="simContador" class="sim-contador">Cena 1 de 7</p>
+        <div class="sim-legenda-wrap">
+          <h3 id="simLegendaTitulo" class="sim-legenda-titulo">Perto do pub</h3>
+          <p id="simLegenda" class="sim-legenda">O iPhone sugere abrir a comanda na Carteira.</p>
+        </div>
+        <div id="simProgresso" class="sim-progresso" role="group" aria-label="Ir para uma cena"></div>
+        <div class="sim-controles">
+          <button type="button" id="btnSimVoltar" class="sim-btn">Voltar</button>
+          <button type="button" id="btnSimPlay" class="sim-btn sim-btn-primary">Reproduzir</button>
+          <button type="button" id="btnSimAvancar" class="sim-btn">Avançar</button>
+        </div>
+        <p class="sim-nota">Ilustração — não é o app da Apple. Nada aqui altera a comanda do modo livre.</p>
+      </aside>
+    </div>
+  </div>
 
   <!-- ===================== MODAL · CANCELAR ITEM ===================== -->
   <dialog id="modalCancelar" class="modal" aria-labelledby="tituloCancelar">
