@@ -943,11 +943,23 @@
     return svg;
   }
 
+  // Roteiro fixo da simulação — nomes e preços exatos do menu.json:
+  // BD Frango (bd-frango) R$ 34,00 e Caipirinha (caipirinha) R$ 22,00 (4 unidades).
+  var SIM_HAMBURGUER = { itemId: 'bd-frango', nome: 'BD Frango', precoCentavos: 3400 };
+  var SIM_CAIPIRINHA = { itemId: 'caipirinha', nome: 'Caipirinha', precoCentavos: 2200 };
+  var SIM_QTD_CAIPIRINHA = 4;
+
   function simItens() {
     return [
-      { linhaId: 'sim-1', itemId: 'bd-pulled-pork', nome: 'BD Pulled Pork', precoCentavos: 3600, quantidade: 1, cancelado: false },
-      { linhaId: 'sim-2', itemId: 'batata-rustica', nome: 'Batata Rústica', precoCentavos: 2400, quantidade: 1, cancelado: false }
+      { linhaId: 'sim-1', itemId: SIM_HAMBURGUER.itemId, nome: SIM_HAMBURGUER.nome, precoCentavos: SIM_HAMBURGUER.precoCentavos, quantidade: 1, cancelado: false },
+      { linhaId: 'sim-2', itemId: SIM_CAIPIRINHA.itemId, nome: SIM_CAIPIRINHA.nome, precoCentavos: SIM_CAIPIRINHA.precoCentavos, quantidade: SIM_QTD_CAIPIRINHA, cancelado: false }
     ];
+  }
+
+  function totalSim() {
+    return simItens().reduce(function (soma, item) {
+      return soma + item.precoCentavos * item.quantidade;
+    }, 0);
   }
 
   function simComanda(itens, paga) {
@@ -963,6 +975,7 @@
         metodo: 'pix_simulado',
         metodoLabel: 'Pix (simulado)',
         verificacao: 'BDV-7K3M2Q',
+        data: DATA_DEMO,
         hora: '18:52',
         simulado: true
       };
@@ -1026,8 +1039,10 @@
     var info = elem('div', 'sim-recibo-info');
     info.append(
       elem('span', null, 'Comanda Nº ' + pad3(comanda.numero)),
+      elem('span', null, 'Data ' + (pagamento.data || DATA_DEMO)),
+      elem('span', null, 'Hora ' + (pagamento.hora || '—')),
       elem('span', null, 'Total ' + reais(totalComanda(comanda))),
-      elem('span', 'mono', 'Código ' + (pagamento.verificacao || '—'))
+      elem('span', 'mono', 'Código de verificação ' + (pagamento.verificacao || '—'))
     );
     recibo.append(info);
     var relogio = elem('div', 'sim-recibo-clock');
@@ -1050,11 +1065,7 @@
     alvo.append(wrap);
   }
 
-  function renderSimCartaoNovo(alvo) {
-    renderSimCarteira(alvo, simComanda(false, false), false);
-  }
-
-  function renderSimCartaoAtualizado(alvo) {
+  function renderSimConsumo(alvo) {
     renderSimCarteira(alvo, simComanda(true, false), false);
   }
 
@@ -1062,58 +1073,194 @@
     renderSimCarteira(alvo, simComanda(true, true), true);
   }
 
-  function renderSimNotificacao(alvo) {
+  function criarTelaBloqueadaSim(hora, classeNotif) {
     var lock = elem('div', 'sim-lock');
-    lock.append(criarStatusSim('18:47'));
+    lock.append(criarStatusSim(hora));
     lock.append(elem('div', 'sim-lock-date', 'terça-feira, 22 de dezembro'));
-    lock.append(elem('div', 'sim-lock-time', '18:47'));
-    var notificacao = elem('div', 'sim-notificacao nova');
+    lock.append(elem('div', 'sim-lock-time', hora));
+    var notificacao = elem('div', 'sim-notificacao nova' + (classeNotif ? ' ' + classeNotif : ''));
     notificacao.append(criarAppRowSim('agora'));
-    notificacao.append(elem('strong', null, 'Comanda 043 atualizada'));
-    notificacao.append(elem('p', null, 'Novo total: R$ 60,00'));
-    notificacao.append(elem('small', null, 'BD Pulled Pork + Batata Rústica'));
     lock.append(notificacao);
-    alvo.append(lock);
+    return { lock: lock, notificacao: notificacao };
   }
 
-  function renderSimTotem(alvo) {
+  function renderSimNotificacaoHamburguer(alvo) {
+    var tela = criarTelaBloqueadaSim('18:46');
+    tela.notificacao.append(elem('strong', null, 'Comanda 043 atualizada'));
+    tela.notificacao.append(elem('p', null, 'Novo total: ' + reais(SIM_HAMBURGUER.precoCentavos)));
+    tela.notificacao.append(elem('small', null, '1× ' + SIM_HAMBURGUER.nome + ' lançado'));
+    alvo.append(tela.lock);
+  }
+
+  function renderSimNotificacaoCaipirinha(alvo) {
+    var tela = criarTelaBloqueadaSim('18:48');
+    tela.notificacao.append(elem('strong', null, 'Comanda 043 atualizada'));
+    tela.notificacao.append(elem('p', null, 'Novo total: ' + reais(totalSim())));
+    tela.notificacao.append(elem('small', null, SIM_QTD_CAIPIRINHA + '× ' + SIM_CAIPIRINHA.nome + ' lançadas'));
+    alvo.append(tela.lock);
+  }
+
+  function renderSimCheckout(alvo) {
     var head = elem('div', 'sim-totem-head');
     var titulo = elem('div');
-    titulo.append(elem('p', 'eyebrow', 'Totem · Black Dog'), elem('h3', null, 'Pagamento simulado'));
+    titulo.append(elem('p', 'eyebrow', 'Totem · Black Dog'), elem('h3', null, 'CHECKOUT'));
     head.append(titulo, elem('span', 'sim-totem-badge', 'Modo demonstração'));
     var card = elem('div', 'sim-totem-card');
-    var scan = elem('div', 'sim-scan');
+    var lido = elem('div', 'sim-lido');
+    var mini = elem('div', 'sim-lido-qr');
+    var miniCanvas = document.createElement('canvas');
+    miniCanvas.width = 120;
+    miniCanvas.height = 120;
+    miniCanvas.setAttribute('aria-label', 'QR ilustrativo da comanda 043');
+    desenharQrIlustrativo(miniCanvas, 'BD-043');
+    mini.append(miniCanvas);
+    var lidoInfo = elem('div', 'sim-lido-info');
+    lidoInfo.append(elem('span', 'sim-scan-ok', 'QR lido'), elem('strong', null, 'Comanda Nº 043 • BD-043'));
+    lido.append(mini, lidoInfo);
+    card.append(lido);
+    var info = elem('div', 'sim-totem-info');
+    var lista = elem('ul', 'sim-checkout-itens');
+    simItens().forEach(function (item) {
+      var li = elem('li', 'sim-checkout-item');
+      var nome = elem('span', 'sim-checkout-nome');
+      var tituloItem = elem('b', null, item.quantidade + '× ' + item.nome);
+      nome.append(tituloItem, elem('small', null, reais(item.precoCentavos) + ' cada'));
+      li.append(nome, elem('span', 'sim-checkout-valor', reais(item.precoCentavos * item.quantidade)));
+      lista.append(li);
+    });
+    info.append(lista);
+    var totalRow = elem('div', 'sim-totem-total');
+    totalRow.append(elem('span', null, 'Total'), elem('strong', null, reais(totalSim())));
+    info.append(totalRow);
+    var pag = elem('div', 'sim-pagamento');
+    pag.append(elem('span', 'sim-pagamento-rotulo', 'Forma de pagamento'));
+    var opcoes = elem('div', 'sim-pagamento-opcoes');
+    opcoes.append(elem('span', 'sim-pagamento-opt sel', 'Pix escolhido'), elem('span', 'sim-pagamento-opt off', 'Cartão'));
+    pag.append(opcoes);
+    info.append(pag);
+    card.append(info);
+    alvo.append(head, card, elem('p', 'sim-totem-mini', 'Itens, quantidades, subtotais e total conferem. Nenhuma cobrança real.'));
+  }
+
+  function renderSimPix(alvo) {
+    var head = elem('div', 'sim-totem-head');
+    var titulo = elem('div');
+    titulo.append(elem('p', 'eyebrow', 'Totem · Black Dog'), elem('h3', null, 'Pix simulado'));
+    head.append(titulo, elem('span', 'sim-totem-badge', 'Simulado'));
+    var card = elem('div', 'sim-totem-card');
+    card.append(elem('div', 'sim-pix-fake', 'QR Pix ilustrativo e falso — não pague'));
+    var scan = elem('div', 'sim-scan sim-scan-pix');
     var canvas = document.createElement('canvas');
     canvas.width = 232;
     canvas.height = 232;
-    canvas.setAttribute('aria-label', 'QR ilustrativo da comanda 043');
-    desenharQrIlustrativo(canvas, 'BD-043');
+    canvas.setAttribute('aria-label', 'QR Pix ilustrativo e simulado — não é um Pix real');
+    desenharQrIlustrativo(canvas, 'PIX-SIMULADO-NAO-PAGUE-BD-043');
     var linha = elem('div', 'sim-scan-line');
     linha.setAttribute('aria-hidden', 'true');
-    scan.append(canvas, linha, elem('span', 'sim-scan-ok', 'QR lido'));
+    scan.append(canvas, linha, elem('span', 'sim-scan-fake', 'Simulado'));
     card.append(scan);
+    var totalRow = elem('div', 'sim-totem-total');
+    totalRow.append(elem('span', null, 'Total'), elem('strong', null, reais(totalSim())));
+    card.append(totalRow);
+    var proc = elem('div', 'sim-pix-proc');
+    proc.append(elem('strong', null, 'Processando pagamento simulado…'));
+    var barra = elem('div', 'sim-pix-barra');
+    barra.append(elem('span'));
+    proc.append(barra, elem('small', null, 'Aguardando confirmação simulada do Pix. Nada será cobrado.'));
+    card.append(proc);
+    alvo.append(head, card, elem('p', 'sim-totem-mini', 'O QR acima é uma ilustração: não funciona em app de banco.'));
+  }
+
+  function renderSimTotemAprovado(alvo) {
+    var comanda = simComanda(true, true);
+    var pagamento = comanda.pagamento || {};
+    var head = elem('div', 'sim-totem-head');
+    var titulo = elem('div');
+    titulo.append(elem('p', 'eyebrow', 'Totem · Black Dog'), elem('h3', null, 'Pagamento aprovado'));
+    head.append(titulo, elem('span', 'sim-totem-badge', 'Modo demonstração'));
+    var card = elem('div', 'sim-totem-card');
+    var selo = elem('div', 'sim-aprovado-selo');
+    selo.append(elem('span', 'sim-aprovado-icone', '✓'));
+    var seloTexto = elem('div');
+    seloTexto.append(elem('strong', null, 'Pagamento simulado aprovado'), elem('span', null, 'Pix (simulado) • ' + reais(totalComanda(comanda))));
+    selo.append(seloTexto);
+    card.append(selo);
     var info = elem('div', 'sim-totem-info');
     var row1 = elem('div', 'sim-totem-row');
     row1.append(elem('span', null, 'Comanda'), elem('strong', null, 'Nº 043 • BD-043'));
     var row2 = elem('div', 'sim-totem-row');
     row2.append(elem('span', null, 'Forma'), elem('strong', null, 'Pix (simulado)'));
+    var row3 = elem('div', 'sim-totem-row');
+    row3.append(elem('span', null, 'Código'), elem('strong', 'mono', pagamento.verificacao || '—'));
     var total = elem('div', 'sim-totem-total');
-    total.append(elem('span', null, 'Total'), elem('strong', null, 'R$ 60,00'));
+    total.append(elem('span', null, 'Total'), elem('strong', null, reais(totalComanda(comanda))));
     var ok = elem('div', 'sim-totem-ok');
-    ok.append(elem('strong', null, 'Pagamento simulado aprovado'), elem('span', null, 'Nenhuma cobrança real. Comprovante liberado no celular.'));
-    info.append(row1, row2, total, ok);
+    ok.append(elem('strong', null, 'Nenhuma cobrança real'), elem('span', null, 'Comprovante liberado no celular. O iPhone recebe a notificação na tela bloqueada.'));
+    info.append(row1, row2, row3, total, ok);
     card.append(info);
-    alvo.append(head, card, elem('p', 'sim-totem-mini', 'O QR da comanda foi lido e o Pix foi apenas simulado.'));
+    alvo.append(head, card, elem('p', 'sim-totem-mini', 'Pix apenas simulado: aprovado sem cobrança de verdade.'));
+  }
+
+  function renderSimNotificacaoPaga(alvo) {
+    var comanda = simComanda(true, true);
+    var pagamento = comanda.pagamento || {};
+    var tela = criarTelaBloqueadaSim('18:52', 'sim-notificacao-paga');
+    tela.notificacao.append(elem('strong', null, 'Pagamento confirmado — comanda paga, está tudo certo'));
+    tela.notificacao.append(elem('p', null, 'Comanda 043 • ' + reais(totalComanda(comanda))));
+    tela.notificacao.append(elem('small', null, 'Pix simulado • Código de verificação ' + (pagamento.verificacao || '—')));
+    alvo.append(tela.lock);
+  }
+
+  function renderSimSaida(alvo) {
+    var comanda = simComanda(true, true);
+    var pagamento = comanda.pagamento || {};
+    var head = elem('div', 'sim-totem-head');
+    var titulo = elem('div');
+    titulo.append(elem('p', 'eyebrow', 'Saída · Conferência'), elem('h3', null, 'Atendente confere'));
+    head.append(titulo, elem('span', 'sim-totem-badge', 'Comprovante'));
+    var card = elem('div', 'sim-totem-card sim-saida-card');
+    var selo = elem('div', 'sim-aprovado-selo');
+    selo.append(elem('span', 'sim-aprovado-icone', '✓'));
+    var seloTexto = elem('div');
+    seloTexto.append(elem('strong', null, 'PAGO • conferido'), elem('span', null, 'Comprovante confere com o cartão na Carteira'));
+    selo.append(seloTexto);
+    card.append(selo);
+    var info = elem('div', 'sim-totem-info');
+    var r1 = elem('div', 'sim-totem-row');
+    r1.append(elem('span', null, 'Comanda'), elem('strong', null, 'Nº 043 • Visitante 043'));
+    var r2 = elem('div', 'sim-totem-row');
+    r2.append(elem('span', null, 'Itens'), elem('strong', null, '1× BD Frango • 4× Caipirinha'));
+    var r3 = elem('div', 'sim-totem-row');
+    r3.append(elem('span', null, 'Pagamento'), elem('strong', null, 'Pix (simulado) • ' + (pagamento.hora || '—')));
+    var r4 = elem('div', 'sim-totem-row');
+    r4.append(elem('span', null, 'Código de verificação'), elem('strong', 'mono', pagamento.verificacao || '—'));
+    var total = elem('div', 'sim-totem-total');
+    total.append(elem('span', null, 'Total'), elem('strong', null, reais(totalComanda(comanda))));
+    var ok = elem('div', 'sim-totem-ok');
+    ok.append(elem('strong', null, 'Atendente confere na saída'), elem('span', null, 'Cartão PAGO e comprovante batem: consumo liberado.'));
+    info.append(r1, r2, r3, r4, total, ok);
+    card.append(info);
+    var relogio = elem('div', 'sim-recibo-clock');
+    var hora = elem('strong', null, horaComSegundos());
+    hora.setAttribute('data-campo', 'simRelogio');
+    relogio.append(elem('span', null, 'Relógio ao vivo'), hora);
+    card.append(relogio);
+    card.append(elem('p', 'sim-recibo-nota', 'Mostre o comprovante na saída. Pagamento simulado — nenhuma cobrança real.'));
+    alvo.append(head, card);
   }
 
   var SIM_CENAS = [
-    { id: 'perto', classe: 'sim-scene-lock', titulo: 'Perto do pub', legenda: 'O iPhone sugere abrir a comanda na Carteira.', render: renderSimPerto },
-    { id: 'sheet', classe: 'sim-scene-sheet', titulo: 'Adicionar à Carteira', legenda: 'Um toque e o passe entra na Carteira.', render: renderSimAdicionar },
-    { id: 'novo', classe: 'sim-scene-wallet', titulo: 'Cartão novo', legenda: 'A comanda 043 abre com R$ 0,00, sem saldo de pontos.', render: renderSimCartaoNovo },
-    { id: 'notificacao', classe: 'sim-scene-lock', titulo: 'Garçom lança', legenda: 'Chega a notificação: novo total de R$ 60,00.', render: renderSimNotificacao },
-    { id: 'atualizado', classe: 'sim-scene-wallet', titulo: 'Cartão atualizado', legenda: 'BD Pulled Pork e Batata Rústica já aparecem no cartão.', render: renderSimCartaoAtualizado },
-    { id: 'totem', classe: 'sim-scene-totem', titulo: 'Totem', legenda: 'QR lido e Pix simulado aprovado; nada é cobrado.', render: renderSimTotem },
-    { id: 'pago', classe: 'sim-scene-wallet', titulo: 'PAGO na saída', legenda: 'Cartão PAGO e comprovante com relógio vivo para mostrar na saída.', render: renderSimPago }
+    { id: 'chega', classe: 'sim-scene-lock', titulo: 'Cliente chega', legenda: 'Ao chegar no pub, o iPhone sugere abrir a comanda 043 na Carteira.', render: renderSimPerto },
+    { id: 'adicionar', classe: 'sim-scene-sheet', titulo: 'Adicionar à Carteira', legenda: 'A comanda 043 entra na Carteira com R$ 0,00; nada é adicionado de verdade.', render: renderSimAdicionar },
+    { id: 'hamburguer', classe: 'sim-scene-lock', titulo: 'Garçom lança o hambúrguer', legenda: 'Notificação no iPhone: 1× BD Frango (R$ 34,00), novo total de R$ 34,00.', render: renderSimNotificacaoHamburguer },
+    { id: 'caipirinhas', classe: 'sim-scene-lock', titulo: 'Garçom lança as caipirinhas', legenda: 'Notificação: 4× Caipirinha (R$ 22,00 cada), novo total de R$ 122,00.', render: renderSimNotificacaoCaipirinha },
+    { id: 'consumo', classe: 'sim-scene-wallet', titulo: 'Cliente confere o consumo', legenda: 'No cartão: 1× BD Frango (R$ 34,00) + 4× Caipirinha (R$ 88,00) = R$ 122,00.', render: renderSimConsumo },
+    { id: 'checkout', classe: 'sim-scene-totem', titulo: 'CHECKOUT no totem', legenda: 'O totem lê o QR e mostra itens, quantidades, subtotais e total; Pix escolhido.', render: renderSimCheckout },
+    { id: 'pix', classe: 'sim-scene-totem', titulo: 'Pix simulado', legenda: 'QR Pix ilustrativo e falso: processando pagamento simulado, sem cobrança real.', render: renderSimPix },
+    { id: 'aprovado', classe: 'sim-scene-totem', titulo: 'Pagamento aprovado', legenda: 'Pix simulado aprovado no totem; nenhuma cobrança real.', render: renderSimTotemAprovado },
+    { id: 'confirmacao', classe: 'sim-scene-lock', titulo: 'Pagamento confirmado', legenda: 'Na tela bloqueada: “Pagamento confirmado — comanda paga, está tudo certo”.', render: renderSimNotificacaoPaga },
+    { id: 'pago', classe: 'sim-scene-wallet', titulo: 'Cartão PAGO', legenda: 'Na Wallet: PAGO com data, hora, total de R$ 122,00 e código de verificação.', render: renderSimPago },
+    { id: 'saida', classe: 'sim-scene-totem', titulo: 'Atendente confere na saída', legenda: 'O atendente confere o comprovante PAGO e libera a saída.', render: renderSimSaida }
   ];
 
   function construirProgressoSim() {
